@@ -144,10 +144,7 @@
         '<div class="att-card__top"><span class="att-card__name">' + n + "</span>" +
         '<span class="att-card__count">' + r.present + " / " + r.total + "</span></div>" +
         '<div class="att-bar"><span style="width:' + p + '%"></span></div>' +
-        '<div class="att-card__foot">' + p + "% attended" +
-        (r.absent ? " · " + r.absent + " missed" : "") +
-        (r.total - r.present - r.absent ? " · " + (r.total - r.present - r.absent) + " unmarked" : "") +
-        "</div></div>";
+        "</div>";
     }).join("") : '<p class="body-copy">No classes in this month.</p>';
   }
 

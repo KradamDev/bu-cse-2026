@@ -3196,9 +3196,14 @@ td.is-lab::before { font-weight: 600; }
   grid-auto-rows: 1fr;
 }
 
-/* a phone has no room for two columns of this, so it stacks there */
+/* the pair stays two across on a phone too, just tighter */
 @media (max-width: 620px) {
-  .att-grid { grid-template-columns: minmax(0, 1fr); }
+  .att-grid { gap: 9px; }
+
+  .att-card { padding: 11px 12px; gap: 7px; }
+
+  .att-card__name { font-size: 12px; }
+  .att-card__count { font-size: 11px; }
 }
 
 .att-card {
