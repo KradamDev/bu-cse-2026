@@ -22,7 +22,6 @@
     claimName: document.querySelector("[data-claim-name]"),
     googleBtns: document.querySelectorAll("[data-google]"),
     error: document.querySelector("[data-error]"),
-    whoami: document.querySelector("[data-whoami]"),
     signOut: document.querySelector("[data-signout]"),
     log: document.querySelector("[data-log]"),
     composer: document.querySelector("[data-composer]"),
@@ -69,6 +68,7 @@
 
     if (!state.session) {
       state.profile = null;
+      if (el.signOut) el.signOut.hidden = true;
       show(el.auth);
       return;
     }
@@ -92,7 +92,7 @@
           return;
         }
 
-        if (el.whoami) el.whoami.textContent = state.profile.display_name;
+        if (el.signOut) el.signOut.hidden = false;
         show(el.chat);
         loadMessages();
       });
@@ -172,7 +172,6 @@
 
     if (!rows.length) {
       el.log.innerHTML = '<p class="chat-empty">No messages in this view yet.</p>';
-      if (el.count) el.count.textContent = "";
       return;
     }
 
@@ -184,9 +183,6 @@
         '<p class="msg__body">' + esc(m.body).replace(/\n/g, "<br>") + "</p></article>";
     }).join("");
 
-    if (el.count) {
-      el.count.textContent = rows.length + (rows.length === 1 ? " message" : " messages");
-    }
     el.log.scrollTop = el.log.scrollHeight;
   }
 
