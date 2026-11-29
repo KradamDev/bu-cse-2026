@@ -324,17 +324,21 @@ $$;
 
 -- --------------------------------------------------------------------------
 -- 9. The invite code
--- Deliberately NOT in this file: this repository is public, so a code written
--- here would be readable by anyone who finds the repo, and it would stay in
--- the git history after being changed. Set it yourself, once, in the SQL
--- editor:
+-- This row is what turns an account into a classmate. Share the code in the
+-- class group, not the repository link.
 --
---   insert into public.invite_codes (code, max_uses)
---   values ('your-code-here', 80);
---
--- Share it in the class group. To rotate it, delete the row and insert a new
--- one; to see how many people have used it, select from public.invite_codes.
+-- Note that this repository is public, so the code below is public too: treat
+-- it as known and rotate it if strangers turn up. Rotating is one statement —
+-- delete the old row and insert a new one. Accounts that already joined keep
+-- working; the code only gates the door, it does not own anything.
 -- --------------------------------------------------------------------------
+insert into public.invite_codes (code, max_uses)
+values ('t1m3d0x_g4m3r', 80)
+on conflict (code) do nothing;
+
+-- to rotate:  delete from public.invite_codes where code = 't1m3d0x_g4m3r';
+--             insert into public.invite_codes (code, max_uses) values ('new-code', 80);
+-- to see use: select code, uses, max_uses from public.invite_codes;
 
 
 -- --------------------------------------------------------------------------

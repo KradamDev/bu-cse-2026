@@ -85,12 +85,14 @@ that an attacker knows the schema.
 The publishable key is also fine to commit. It is built to sit in a browser
 and can do nothing a signed-out visitor is not allowed to do.
 
-Two things must never be committed:
+The invite code is in `schema.sql` for convenience, and this repository is
+public — so treat the code as known. It is not a password to anything: it only
+lets an account create a profile, and deleting the row closes the door again.
+Rotate it if strangers appear.
 
-- **The invite code.** Anyone reading a public repo could sign up as a
-  classmate. It stays in the SQL editor, not in a file.
-- **The service_role key**, from Settings → API. It bypasses every rule
-  above, so it belongs on a server, never in the site.
+One thing must never be committed: **the service_role key**, from
+Settings → API. It bypasses every rule above, so it belongs on a server, never
+in the site.
 
 ## Making yourself the admin
 
