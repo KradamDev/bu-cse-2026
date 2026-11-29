@@ -262,6 +262,10 @@ grant execute on function public.claim_profile(text, text, text) to authenticate
 -- and nobody else sees them. That is why this is a table of its own rather
 -- than a column on the message — a column would be shared by everyone.
 -- --------------------------------------------------------------------------
+-- the read view carries those columns, so it has to go first; it is rebuilt
+-- further down with the columns it should have
+drop view if exists public.messages_with_author;
+
 alter table public.messages drop column if exists pinned_by;
 alter table public.messages drop column if exists pinned_at;
 drop index if exists public.messages_pinned_idx;
