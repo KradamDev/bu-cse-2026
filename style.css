@@ -3695,7 +3695,10 @@ td.is-lab::before { font-weight: 600; }
 .auth-form[hidden] { display: none; }
 .auth-form .btn { justify-self: start; }
 
-.auth-google { gap: 10px; }
+/* a note above a lone button needs room to breathe */
+.chat-note { max-width: 62ch; margin: 0 0 20px; }
+
+.auth-google { gap: 10px; margin-top: 6px; }
 
 /* --- the chat shell ---------------------------------------------------- */
 .chat-log-panel { margin-top: 14px; padding: 0; }
