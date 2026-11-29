@@ -3064,7 +3064,8 @@ td.is-lab::before { font-weight: 600; }
    ========================================================================== */
 
 /* --- the fixed button, bottom left ------------------------------------- */
-.fab-attendance {
+.fab-attendance,
+.fab-chat {
   position: fixed;
   left: 20px;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -3081,13 +3082,15 @@ td.is-lab::before { font-weight: 600; }
   transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
-.fab-attendance:hover {
+.fab-attendance:hover,
+.fab-chat:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
 
-.fab-attendance.is-current {
+.fab-attendance.is-current,
+.fab-chat.is-current {
   background: var(--accent);
   border-color: var(--accent);
   color: #2c1200;
@@ -3250,6 +3253,7 @@ td.is-lab::before { font-weight: 600; }
 
 /* --- the tracker wears the same glass as the floating buttons ---------- */
 .fab-attendance,
+.fab-chat,
 .att-nav,
 .att-batch-btn,
 .att-card,
@@ -3265,7 +3269,8 @@ td.is-lab::before { font-weight: 600; }
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
-.fab-attendance { border-radius: 50%; }
+.fab-attendance,
+.fab-chat { border-radius: 50%; }
 .att-nav { border-radius: 999px; }
 .att-batch-btn {
   margin-left: auto;
@@ -3291,7 +3296,8 @@ td.is-lab::before { font-weight: 600; }
   letter-spacing: 0.02em;
 }
 
-.fab-attendance.is-current {
+.fab-attendance.is-current,
+.fab-chat.is-current {
   background-image: linear-gradient(160deg, #ffb066, var(--accent));
   border-color: rgba(255, 255, 255, 0.5);
   color: #2c1200;
@@ -3501,21 +3507,24 @@ td.is-lab::before { font-weight: 600; }
   color: #ffd7a8;
 }
 /* --- the floating calendar button carries a dark edge in the light theme -- */
-[data-theme="light"] .fab-attendance {
+[data-theme="light"] .fab-attendance,
+[data-theme="light"] .fab-chat {
   border: 1.5px solid rgba(20, 18, 16, 0.55);
   box-shadow:
     0 10px 22px -14px rgba(20, 18, 16, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
-[data-theme="light"] .fab-attendance:hover {
+[data-theme="light"] .fab-attendance:hover,
+[data-theme="light"] .fab-chat:hover {
   border-color: var(--ink);
   box-shadow:
     0 14px 26px -14px rgba(20, 18, 16, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-[data-theme="light"] .fab-attendance.is-current {
+[data-theme="light"] .fab-attendance.is-current,
+[data-theme="light"] .fab-chat.is-current {
   border-color: var(--ink);
 }
 /* --- the theme toggle matches the floating buttons in light ------------- */
@@ -3868,3 +3877,12 @@ td.is-lab::before { font-weight: 600; }
   color: var(--muted);
 }
 .chat-note { max-width: 62ch; margin: 0 0 18px; }
+
+/* --- the floating pair, bottom left ------------------------------------ */
+.fab-chat { bottom: calc(20px + 46px + 12px + env(safe-area-inset-bottom, 0px)); }
+
+@media (max-width: 899px) {
+  .fab-chat {
+    bottom: calc(84px + 44px + 12px + env(safe-area-inset-bottom, 0px));
+  }
+}
