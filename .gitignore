@@ -1,0 +1,5 @@
+# local Supabase work: invite codes, keys, scratch SQL
+supabase/*.local.sql
+supabase/local/
+.env
+.env.local

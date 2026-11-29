@@ -7,9 +7,14 @@ points at the project.
 
 1. Open your project → **SQL Editor** → **New query**.
 2. Paste the whole of `schema.sql`.
-3. Before running, change the invite code near the bottom from
-   `BU-CSE-2026-CHANGE-ME` to something only your class would know.
-4. Press **Run**.
+3. Press **Run**.
+4. Then set the invite code yourself, in a second query — it is not in the
+   file, because this repository is public:
+
+   ```sql
+   insert into public.invite_codes (code, max_uses)
+   values ('your-code-here', 80);
+   ```
 
 Safe to run again later: every statement checks for what it is about to
 create, and policies are dropped before being recreated.
@@ -62,6 +67,22 @@ a request may do. After this schema:
   `role` is changed from the dashboard.
 - A message can be deleted by its author, or by an admin.
 - `invite_codes` is unreadable from the browser.
+
+## What is safe to commit
+
+The schema is fine in the repo: it describes the tables and the rules, and
+none of that is secret — row level security is designed on the assumption
+that an attacker knows the schema.
+
+The publishable key is also fine to commit. It is built to sit in a browser
+and can do nothing a signed-out visitor is not allowed to do.
+
+Two things must never be committed:
+
+- **The invite code.** Anyone reading a public repo could sign up as a
+  classmate. It stays in the SQL editor, not in a file.
+- **The service_role key**, from Settings → API. It bypasses every rule
+  above, so it belongs on a server, never in the site.
 
 ## Making yourself the admin
 

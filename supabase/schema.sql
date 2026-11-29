@@ -227,12 +227,17 @@ $$;
 
 -- --------------------------------------------------------------------------
 -- 9. The invite code
--- Replace the value below with a code of your own before running, then share
--- it in the class group. Change it any time by updating this row.
+-- Deliberately NOT in this file: this repository is public, so a code written
+-- here would be readable by anyone who finds the repo, and it would stay in
+-- the git history after being changed. Set it yourself, once, in the SQL
+-- editor:
+--
+--   insert into public.invite_codes (code, max_uses)
+--   values ('your-code-here', 80);
+--
+-- Share it in the class group. To rotate it, delete the row and insert a new
+-- one; to see how many people have used it, select from public.invite_codes.
 -- --------------------------------------------------------------------------
-insert into public.invite_codes (code, max_uses)
-values ('BU-CSE-2026-CHANGE-ME', 80)
-on conflict (code) do nothing;
 
 
 -- --------------------------------------------------------------------------
