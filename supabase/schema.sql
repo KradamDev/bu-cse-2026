@@ -1,0 +1,252 @@
+-- ==========================================================================
+-- BU CSE 2026 — chat schema
+-- Paste this whole file into Supabase → SQL Editor → Run.
+-- Safe to run more than once: every statement either checks for existence
+-- or drops the object before creating it again.
+--
+-- What it builds
+--   invite_codes  the code that turns an account into a classmate
+--   profiles      one row per classmate: display name, batch, role
+--   messages      the chat itself, text only
+--   helpers       is_member(), is_admin(), messages_with_author
+--   rules         row level security, so the publishable key in the browser
+--                 can only do what a signed-in classmate is allowed to do
+-- ==========================================================================
+
+
+-- --------------------------------------------------------------------------
+-- 1. Invite codes
+-- An account only becomes a classmate by presenting a valid code. Codes are
+-- never readable from the browser; only the trigger below touches this table.
+-- --------------------------------------------------------------------------
+create table if not exists public.invite_codes (
+  code       text primary key,
+  max_uses   integer not null default 80 check (max_uses > 0),
+  uses       integer not null default 0 check (uses >= 0),
+  expires_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table public.invite_codes enable row level security;
+
+-- no policies on purpose: with RLS on and nothing granted, the browser can
+-- neither read nor write this table. The security-definer trigger can.
+
+
+-- --------------------------------------------------------------------------
+-- 2. Profiles
+-- One row per classmate. The id is the auth user's id, so a profile cannot
+-- exist without an account and disappears with it.
+-- --------------------------------------------------------------------------
+create table if not exists public.profiles (
+  id           uuid primary key references auth.users (id) on delete cascade,
+  display_name text not null check (char_length(btrim(display_name)) between 2 and 40),
+  batch        text not null default 'B1' check (batch in ('B1', 'B2')),
+  role         text not null default 'member' check (role in ('member', 'admin')),
+  created_at   timestamptz not null default now()
+);
+
+-- one name per person, case-insensitively, so nobody can post as someone else
+create unique index if not exists profiles_display_name_key
+  on public.profiles (lower(display_name));
+
+alter table public.profiles enable row level security;
+
+
+-- --------------------------------------------------------------------------
+-- 3. Messages
+-- Text only. The author is a foreign key, never a typed name.
+-- --------------------------------------------------------------------------
+create table if not exists public.messages (
+  id         bigint generated always as identity primary key,
+  sender_id  uuid not null references public.profiles (id) on delete cascade,
+  body       text not null check (char_length(btrim(body)) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists messages_created_at_idx
+  on public.messages (created_at desc);
+
+create index if not exists messages_sender_idx
+  on public.messages (sender_id, created_at desc);
+
+alter table public.messages enable row level security;
+
+
+-- --------------------------------------------------------------------------
+-- 4. Helpers
+-- Both are security definer so a policy can ask "is this person a classmate?"
+-- without recursing through the very policies it is checking.
+-- --------------------------------------------------------------------------
+create or replace function public.is_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.profiles where id = auth.uid());
+$$;
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin'
+  );
+$$;
+
+
+-- --------------------------------------------------------------------------
+-- 5. Profile creation
+-- Runs when an account is created. It writes a profile only if the invite
+-- code is valid; otherwise the account exists but has no profile, and every
+-- policy below then refuses it. The code gates membership, not signup.
+-- --------------------------------------------------------------------------
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_name  text := btrim(coalesce(new.raw_user_meta_data ->> 'display_name', ''));
+  v_code  text := btrim(coalesce(new.raw_user_meta_data ->> 'invite_code', ''));
+  v_batch text := coalesce(new.raw_user_meta_data ->> 'batch', 'B1');
+  v_ok    boolean;
+begin
+  if char_length(v_name) < 2 then
+    return new;                       -- no name given: no profile
+  end if;
+
+  if v_batch not in ('B1', 'B2') then
+    v_batch := 'B1';
+  end if;
+
+  select true into v_ok
+  from public.invite_codes
+  where code = v_code
+    and uses < max_uses
+    and (expires_at is null or expires_at > now());
+
+  if not coalesce(v_ok, false) then
+    return new;                       -- bad or used-up code: no profile
+  end if;
+
+  update public.invite_codes set uses = uses + 1 where code = v_code;
+
+  begin
+    insert into public.profiles (id, display_name, batch)
+    values (new.id, v_name, v_batch);
+  exception when unique_violation then
+    -- the name is taken: keep the account, give it a distinguishable name
+    insert into public.profiles (id, display_name, batch)
+    values (new.id, left(v_name, 36) || ' ' || right(new.id::text, 3), v_batch);
+  end;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+
+-- --------------------------------------------------------------------------
+-- 6. Rules
+-- --------------------------------------------------------------------------
+drop policy if exists profiles_read on public.profiles;
+create policy profiles_read on public.profiles
+  for select to authenticated
+  using (public.is_member());
+
+drop policy if exists profiles_update_own on public.profiles;
+create policy profiles_update_own on public.profiles
+  for update to authenticated
+  using (id = auth.uid())
+  with check (id = auth.uid());
+
+-- a classmate may change their name and batch, and nothing else: role is
+-- changed from the dashboard, not from the browser
+revoke update on public.profiles from authenticated;
+grant update (display_name, batch) on public.profiles to authenticated;
+
+drop policy if exists messages_read on public.messages;
+create policy messages_read on public.messages
+  for select to authenticated
+  using (public.is_member());
+
+drop policy if exists messages_insert on public.messages;
+create policy messages_insert on public.messages
+  for insert to authenticated
+  with check (sender_id = auth.uid() and public.is_member());
+
+drop policy if exists messages_delete on public.messages;
+create policy messages_delete on public.messages
+  for delete to authenticated
+  using (sender_id = auth.uid() or public.is_admin());
+
+
+-- --------------------------------------------------------------------------
+-- 7. A read view that carries the author's name
+-- security_invoker keeps the caller's permissions, so the policies above
+-- still apply through the view.
+-- --------------------------------------------------------------------------
+create or replace view public.messages_with_author
+with (security_invoker = true) as
+select m.id,
+       m.sender_id,
+       m.body,
+       m.created_at,
+       p.display_name
+from public.messages m
+join public.profiles p on p.id = m.sender_id;
+
+grant select on public.messages_with_author to authenticated;
+
+
+-- --------------------------------------------------------------------------
+-- 8. Live updates
+-- Lets the chat page receive new messages without refreshing.
+-- --------------------------------------------------------------------------
+do $$
+begin
+  alter publication supabase_realtime add table public.messages;
+exception
+  when duplicate_object then null;   -- already added
+end;
+$$;
+
+
+-- --------------------------------------------------------------------------
+-- 9. The invite code
+-- Replace the value below with a code of your own before running, then share
+-- it in the class group. Change it any time by updating this row.
+-- --------------------------------------------------------------------------
+insert into public.invite_codes (code, max_uses)
+values ('BU-CSE-2026-CHANGE-ME', 80)
+on conflict (code) do nothing;
+
+
+-- --------------------------------------------------------------------------
+-- 10. Make yourself the admin
+-- After you have signed up once, run this with your own email.
+-- --------------------------------------------------------------------------
+-- update public.profiles set role = 'admin'
+-- where id = (select id from auth.users where email = 'kradam2557@gmail.com');
+
+
+-- --------------------------------------------------------------------------
+-- Check it worked
+-- --------------------------------------------------------------------------
+-- select table_name from information_schema.tables
+--   where table_schema = 'public' order by table_name;
+-- select * from public.invite_codes;
+-- select count(*) from public.profiles;
