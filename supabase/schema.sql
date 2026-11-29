@@ -257,17 +257,26 @@ grant execute on function public.claim_profile(text, text, text) to authenticate
 
 
 -- --------------------------------------------------------------------------
--- 5c. Pinning
--- A pinned message sits at the top of the chat. Any classmate may pin or
--- unpin one; the column grant below is what stops the same update touching a
--- message's text or its author.
+-- 5c. Pins, one set per classmate
+-- A pin belongs to the person who made it: your pinned messages are yours,
+-- and nobody else sees them. That is why this is a table of its own rather
+-- than a column on the message — a column would be shared by everyone.
 -- --------------------------------------------------------------------------
-alter table public.messages add column if not exists pinned_at timestamptz;
-alter table public.messages add column if not exists pinned_by uuid
-  references public.profiles (id) on delete set null;
+alter table public.messages drop column if exists pinned_by;
+alter table public.messages drop column if exists pinned_at;
+drop index if exists public.messages_pinned_idx;
+drop policy if exists messages_pin on public.messages;
 
-create index if not exists messages_pinned_idx
-  on public.messages (pinned_at desc) where pinned_at is not null;
+create table if not exists public.pins (
+  user_id    uuid   not null references public.profiles (id) on delete cascade,
+  message_id bigint not null references public.messages (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, message_id)
+);
+
+create index if not exists pins_user_idx on public.pins (user_id, created_at desc);
+
+alter table public.pins enable row level security;
 
 
 -- --------------------------------------------------------------------------
@@ -289,6 +298,21 @@ create policy profiles_update_own on public.profiles
 revoke update on public.profiles from authenticated;
 grant update (display_name, batch) on public.profiles to authenticated;
 
+drop policy if exists pins_read on public.pins;
+create policy pins_read on public.pins
+  for select to authenticated
+  using (user_id = auth.uid());
+
+drop policy if exists pins_insert on public.pins;
+create policy pins_insert on public.pins
+  for insert to authenticated
+  with check (user_id = auth.uid() and public.is_member());
+
+drop policy if exists pins_delete on public.pins;
+create policy pins_delete on public.pins
+  for delete to authenticated
+  using (user_id = auth.uid());
+
 drop policy if exists messages_read on public.messages;
 create policy messages_read on public.messages
   for select to authenticated
@@ -298,12 +322,6 @@ drop policy if exists messages_insert on public.messages;
 create policy messages_insert on public.messages
   for insert to authenticated
   with check (sender_id = auth.uid() and public.is_member());
-
-drop policy if exists messages_pin on public.messages;
-create policy messages_pin on public.messages
-  for update to authenticated
-  using (public.is_member())
-  with check (public.is_member());
 
 drop policy if exists messages_delete on public.messages;
 create policy messages_delete on public.messages
@@ -327,8 +345,6 @@ grant select on public.profiles to authenticated;
 grant update (display_name, batch) on public.profiles to authenticated;
 
 grant select, insert, delete on public.messages to authenticated;
--- an update may only ever touch the two pin columns
-grant update (pinned_at, pinned_by) on public.messages to authenticated;
 
 grant usage, select on all sequences in schema public to authenticated;
 
@@ -356,11 +372,11 @@ select m.id,
        m.sender_id,
        m.body,
        m.created_at,
-       m.pinned_at,
-       m.pinned_by,
        p.display_name
 from public.messages m
 join public.profiles p on p.id = m.sender_id;
+
+grant select, insert, delete on public.pins to authenticated;
 
 grant select on public.messages_with_author to authenticated;
 

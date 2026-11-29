@@ -12,7 +12,8 @@
   var state = {
     session: null,
     profile: null,
-    pinned: []
+    pinned: [],          /* my pins, newest first: {id, body, display_name} */
+    pinnedIds: {}        /* the same, as a lookup for rendering */
   };
 
   var menuState = { id: null, mine: false, pinned: false, confirming: false };
@@ -189,7 +190,7 @@
 
   function loadMessages() {
     db.from("messages_with_author")
-      .select("id, sender_id, body, created_at, pinned_at, display_name")
+      .select("id, sender_id, body, created_at, display_name")
       .order("created_at", { ascending: false })
       .limit(150)
       .then(function (res) {
@@ -199,15 +200,31 @@
   }
 
   function loadPinned() {
-    db.from("messages_with_author")
-      .select("id, body, display_name, pinned_at")
-      .not("pinned_at", "is", null)
-      .order("pinned_at", { ascending: false })
-      .limit(5)
+    db.from("pins")
+      .select("message_id, created_at")
+      .order("created_at", { ascending: false })
+      .limit(20)
       .then(function (res) {
-        if (res.error) return;
-        state.pinned = res.data || [];
-        renderPin();
+        if (res.error || !res.data || !res.data.length) {
+          state.pinned = [];
+          state.pinnedIds = {};
+          renderPin();
+          return;
+        }
+        var order = res.data.map(function (r) { return r.message_id; });
+        db.from("messages_with_author")
+          .select("id, body, display_name, created_at")
+          .in("id", order)
+          .then(function (second) {
+            if (second.error || !second.data) return;
+            var byId = {};
+            second.data.forEach(function (m) { byId[m.id] = m; });
+            state.pinned = order.map(function (id) { return byId[id]; }).filter(Boolean);
+            state.pinnedIds = {};
+            state.pinned.forEach(function (m) { state.pinnedIds[m.id] = true; });
+            renderPin();
+            loadMessages();          /* so the pin marks in the thread follow */
+          });
       });
   }
 
@@ -257,11 +274,11 @@
       }
       out += '<article class="msg' + (mine ? " is-mine" : "") + '"' +
         ' data-id="' + esc(m.id) + '" data-mine="' + (mine ? "1" : "0") + '"' +
-        ' data-pinned="' + (m.pinned_at ? "1" : "0") + '">' +
+        ' data-pinned="' + (state.pinnedIds[m.id] ? "1" : "0") + '">' +
         '<div class="msg__bubble">' +
         (mine ? "" : '<span class="msg__name">' + esc(m.display_name) + "</span>") +
         '<p class="msg__body">' + esc(m.body).replace(/\n/g, "<br>") + "</p>" +
-        '<span class="msg__meta">' + (m.pinned_at ? PIN_GLYPH : "") +
+        '<span class="msg__meta">' + (state.pinnedIds[m.id] ? PIN_GLYPH : "") +
         "<time>" + esc(clock(m.created_at)) + "</time></span>" +
         "</div>" +
         '<button class="msg__more" type="button" aria-label="Message actions">' +
@@ -275,17 +292,15 @@
 
   /* --- pin and delete ---------------------------------------------------- */
   function setPin(id, on) {
-    db.from("messages")
-      .update(on
-        ? { pinned_at: new Date().toISOString(), pinned_by: state.session.user.id }
-        : { pinned_at: null, pinned_by: null })
-      .eq("id", id)
-      .then(function (res) {
-        if (res.error) return error(res.error.message);
-        error("");
-        loadMessages();
-        loadPinned();
-      });
+    var query = on
+      ? db.from("pins").insert({ user_id: state.session.user.id, message_id: Number(id) })
+      : db.from("pins").delete().eq("message_id", id).eq("user_id", state.session.user.id);
+
+    query.then(function (res) {
+      if (res.error) return error(res.error.message);
+      error("");
+      loadPinned();
+    });
   }
 
   function removeMessage(id) {
