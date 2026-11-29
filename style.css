@@ -3955,9 +3955,10 @@ td.is-lab::before { font-weight: 600; }
 /* --- pinned banner, fixed under the header --------------------------- */
 .chat-pin {
   position: fixed;
-  top: 74px;
-  left: 16px;
-  right: 108px;
+  top: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100vw - 32px), 1080px);
   z-index: 54;
   display: flex;
   align-items: center;
@@ -4027,7 +4028,7 @@ td.is-lab::before { font-weight: 600; }
 [data-theme="dark"] .chat-pin__close:hover { background: rgba(255, 255, 255, 0.08); }
 
 /* the eyebrow row steps down so the fixed banner never covers it */
-.chat-page.has-pin .page-head { padding-top: 74px; }
+.chat-page.has-pin .page-head { padding-top: 86px; }
 
 /* the message the banner points at, when you land on it */
 .msg.is-flash .msg__bubble {
@@ -4041,7 +4042,13 @@ td.is-lab::before { font-weight: 600; }
 }
 
 @media (max-width: 859px) {
-  .chat-pin { top: 68px; left: 12px; right: 100px; }
+  .chat-pin {
+    top: 82px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    transform: none;
+  }
 }
 
 /* --- the action menu --------------------------------------------------- */
@@ -4100,34 +4107,20 @@ td.is-lab::before { font-weight: 600; }
   padding: 4px 2px 10px;
 }
 
-/* --- Sign out, pinned under the header -------------------------------- */
-.chat-page .chat-top {
-  justify-content: flex-start;
-}
+/* --- Sign out, in the header ------------------------------------------ */
+.chat-page .chat-top { justify-content: flex-start; }
 
-.chat-page [data-signout] {
-  position: fixed;
-  top: 74px;
-  right: 16px;
-  z-index: 55;
-  background: var(--paper-2);
-  border: 1px solid var(--line-strong);
-  box-shadow: 0 10px 24px -16px rgba(20, 18, 16, 0.55);
-}
-
-[data-theme="dark"] .chat-page [data-signout] {
-  background: #221d17;
-}
-
-.chat-page [data-signout]:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+.chat-signout {
+  margin-left: auto;
+  margin-right: 10px;
+  white-space: nowrap;
 }
 
 @media (max-width: 859px) {
-  .chat-page [data-signout] {
-    top: 68px;
-    right: 12px;
+  .chat-signout {
+    margin-right: 8px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 }
 
