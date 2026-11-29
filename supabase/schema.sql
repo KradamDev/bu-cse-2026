@@ -262,12 +262,13 @@ grant execute on function public.claim_profile(text, text, text) to authenticate
 -- and nobody else sees them. That is why this is a table of its own rather
 -- than a column on the message — a column would be shared by everyone.
 -- --------------------------------------------------------------------------
--- the read view carries those columns, so it has to go first; it is rebuilt
--- further down with the columns it should have
-drop view if exists public.messages_with_author;
+-- Anything built on those columns goes with them: the read view selects
+-- them, and it is rebuilt further down. CASCADE here is deliberate and
+-- narrow — it can only reach objects that reference these two columns.
+drop view if exists public.messages_with_author cascade;
 
-alter table public.messages drop column if exists pinned_by;
-alter table public.messages drop column if exists pinned_at;
+alter table public.messages drop column if exists pinned_by cascade;
+alter table public.messages drop column if exists pinned_at cascade;
 drop index if exists public.messages_pinned_idx;
 drop policy if exists messages_pin on public.messages;
 
