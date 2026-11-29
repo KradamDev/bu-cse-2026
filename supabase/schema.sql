@@ -160,6 +160,74 @@ create trigger on_auth_user_created
 
 
 -- --------------------------------------------------------------------------
+-- 5b. Claiming a profile after Google sign-in
+-- Signing in with Google does not carry an invite code, so the trigger above
+-- creates nothing. This function is how such an account joins the class: the
+-- page collects a name and a code after sign-in and calls this once.
+-- --------------------------------------------------------------------------
+create or replace function public.claim_profile(
+  p_display_name text,
+  p_invite_code  text,
+  p_batch        text default 'B1'
+)
+returns public.profiles
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_name  text := btrim(coalesce(p_display_name, ''));
+  v_code  text := btrim(coalesce(p_invite_code, ''));
+  v_batch text := coalesce(p_batch, 'B1');
+  v_ok    boolean;
+  v_row   public.profiles;
+begin
+  if auth.uid() is null then
+    raise exception 'not signed in';
+  end if;
+
+  -- already a member: return what is there, do not spend a second code
+  select * into v_row from public.profiles where id = auth.uid();
+  if found then
+    return v_row;
+  end if;
+
+  if char_length(v_name) < 2 then
+    raise exception 'name must be at least two characters';
+  end if;
+
+  if v_batch not in ('B1', 'B2') then
+    v_batch := 'B1';
+  end if;
+
+  select true into v_ok
+  from public.invite_codes
+  where code = v_code
+    and uses < max_uses
+    and (expires_at is null or expires_at > now());
+
+  if not coalesce(v_ok, false) then
+    raise exception 'that invite code is not valid';
+  end if;
+
+  update public.invite_codes set uses = uses + 1 where code = v_code;
+
+  begin
+    insert into public.profiles (id, display_name, batch)
+    values (auth.uid(), v_name, v_batch)
+    returning * into v_row;
+  exception when unique_violation then
+    raise exception 'that display name is already taken';
+  end;
+
+  return v_row;
+end;
+$$;
+
+grant execute on function public.claim_profile(text, text, text) to authenticated;
+
+
+-- --------------------------------------------------------------------------
 -- 6. Rules
 -- --------------------------------------------------------------------------
 drop policy if exists profiles_read on public.profiles;

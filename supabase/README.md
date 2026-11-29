@@ -54,6 +54,14 @@ These are dashboard toggles, not SQL:
   site is served, and add `http://localhost:8000` for testing.
 - **Authentication → Rate limits**: leave the defaults on.
 
+## Joining with Google
+
+Signing in with Google carries no invite code, so the trigger cannot create a
+profile. For those accounts the chat page asks for a name and the code after
+sign-in and calls `claim_profile(...)`, which checks the code and writes the
+profile. Password signup does not need this step — the trigger handles it from
+the signup form's metadata.
+
 ## What the rules allow
 
 The publishable key sits in the browser, so the database itself decides what
