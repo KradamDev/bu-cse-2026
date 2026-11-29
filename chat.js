@@ -22,10 +22,6 @@
     auth: document.querySelector("[data-auth-panel]"),
     claim: document.querySelector("[data-claim-panel]"),
     chat: document.querySelector("[data-chat-panel]"),
-    tabs: document.querySelectorAll("[data-tab]"),
-    forms: document.querySelectorAll("[data-form]"),
-    signup: document.querySelector("[data-form='signup']"),
-    login: document.querySelector("[data-form='login']"),
     claimForm: document.querySelector("[data-form='claim']"),
     claimName: document.querySelector("[data-claim-name]"),
     googleBtns: document.querySelectorAll("[data-google]"),
@@ -121,69 +117,6 @@
   });
 
   /* --- signup, login, logout -------------------------------------------- */
-  el.tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      var name = tab.getAttribute("data-tab");
-      el.tabs.forEach(function (t) {
-        var on = t === tab;
-        t.classList.toggle("is-on", on);
-        t.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      [el.signup, el.login].forEach(function (f) {
-        if (f) f.hidden = f.getAttribute("data-form") !== name;
-      });
-      error("");
-    });
-  });
-
-  if (el.signup) {
-    el.signup.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var f = el.signup;
-      var btn = f.querySelector("button[type=submit]");
-      var name = f.elements.display_name.value.trim();
-      var email = f.elements.email.value.trim();
-      var password = f.elements.password.value;
-      var code = f.elements.invite_code.value.trim();
-      var batch = f.elements.batch.value;
-
-      if (name.length < 2) return error("Use at least two characters for your name.");
-      if (password.length < 8) return error("Use a password of at least eight characters.");
-      if (!code) return error("The invite code is required.");
-
-      busy(btn, true);
-      error("");
-      db.auth.signUp({
-        email: email,
-        password: password,
-        options: { data: { display_name: name, invite_code: code, batch: batch } }
-      }).then(function (res) {
-        busy(btn, false);
-        if (res.error) return error(res.error.message);
-        if (res.data && res.data.session) return;         /* signed straight in */
-        error("Account created. If you are not signed in, ask the CR to confirm your code.");
-        boot(null);
-      });
-    });
-  }
-
-  if (el.login) {
-    el.login.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var f = el.login;
-      var btn = f.querySelector("button[type=submit]");
-      busy(btn, true);
-      error("");
-      db.auth.signInWithPassword({
-        email: f.elements.email.value.trim(),
-        password: f.elements.password.value
-      }).then(function (res) {
-        busy(btn, false);
-        if (res.error) error(res.error.message);
-      });
-    });
-  }
-
   el.googleBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       error("");

@@ -101,55 +101,12 @@
 
         <p class="chat-error" data-error hidden></p>
 
-        <div class="auth-tabs" role="tablist">
-          <button class="auth-tab is-on" type="button" role="tab" data-tab="login" aria-selected="true">I have an account</button>
-          <button class="auth-tab" type="button" role="tab" data-tab="signup" aria-selected="false">Create one</button>
-        </div>
+        <p class="body-copy chat-note">
+          Sign in with the Google account you use for college. You will need the invite code the CR
+          shared in the class group.
+        </p>
 
-        <form class="auth-form" data-form="login">
-          <div class="field">
-            <label for="login-email">Email</label>
-            <input id="login-email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <div class="field">
-            <label for="login-password">Password</label>
-            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-          </div>
-          <button class="btn btn--accent" type="submit">Sign in</button>
-        </form>
-
-        <form class="auth-form" data-form="signup" hidden>
-          <div class="field">
-            <label for="su-name">Your name</label>
-            <input id="su-name" name="display_name" type="text" autocomplete="name" maxlength="40" required>
-          </div>
-          <div class="field">
-            <label for="su-email">Email</label>
-            <input id="su-email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <div class="field">
-            <label for="su-password">Password</label>
-            <input id="su-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="su-code">Invite code</label>
-              <input id="su-code" name="invite_code" type="text" autocomplete="off" required>
-            </div>
-            <div class="field">
-              <label for="su-batch">Lab batch</label>
-              <select id="su-batch" name="batch">
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-              </select>
-            </div>
-          </div>
-          <button class="btn btn--accent" type="submit">Create account</button>
-        </form>
-
-        <div class="auth-or"><span>or</span></div>
-
-        <button class="btn btn--ghost auth-google" type="button" data-google>
+        <button class="btn btn--accent auth-google" type="button" data-google>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.35 11.1H12v3.2h5.35c-.24 1.4-1.7 4.1-5.35 4.1a5.9 5.9 0 0 1 0-11.8c1.7 0 2.85.72 3.5 1.34l2.4-2.3C16.4 4.2 14.4 3.3 12 3.3a8.7 8.7 0 1 0 0 17.4c5 0 8.3-3.5 8.3-8.5 0-.57-.06-1-.15-1.5z"/></svg>
           Continue with Google
         </button>
