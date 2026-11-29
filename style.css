@@ -3710,13 +3710,13 @@ td.is-lab::before { font-weight: 600; }
 }
 
 .chat-log {
-  max-height: 62vh;
-  overflow-y: auto;
+  /* no inner scroll box: a nested scroller fights the app's own swipe
+     gesture, and that is what was reloading the page */
+  max-height: none;
+  overflow: visible;
   padding: 18px;
   display: grid;
   gap: 14px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
 }
 
 .chat-empty {
@@ -3795,7 +3795,6 @@ td.is-lab::before { font-weight: 600; }
 @media (max-width: 859px) {
   .chat-composer { bottom: calc(63px + env(safe-area-inset-bottom, 0px)); }
   .chat-shell { padding-bottom: calc(76px + 63px + env(safe-area-inset-bottom, 0px)); }
-  .chat-log { max-height: 58vh; }
 }
 
 /* the floating shortcuts would sit on top of the composer here */
@@ -4088,5 +4087,22 @@ td.is-lab::before { font-weight: 600; }
   .chat-page [data-signout] {
     top: 68px;
     right: 12px;
+  }
+}
+
+/* --- the chat page scrolls as one page ------------------------------- */
+.chat-page,
+.chat-page body {
+  overscroll-behavior-y: contain;
+}
+
+/* keep the thread clear of the fixed composer all the way down */
+.chat-page .chat-shell {
+  padding-bottom: calc(84px + 63px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 860px) {
+  .chat-page .chat-shell {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }

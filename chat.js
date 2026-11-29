@@ -286,8 +286,19 @@
         "</article>";
     });
 
+    var nearBottom =
+      (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 260);
+
     el.log.innerHTML = out;
-    el.log.scrollTop = el.log.scrollHeight;
+
+    if (firstPaint || nearBottom) scrollToEnd();
+    firstPaint = false;
+  }
+
+  var firstPaint = true;
+
+  function scrollToEnd() {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "auto" });
   }
 
   /* --- pin and delete ---------------------------------------------------- */
@@ -369,7 +380,7 @@
       openMenu(article.querySelector(".msg__more"), article);
     });
 
-    el.log.addEventListener("scroll", closeMenu);
+    window.addEventListener("scroll", closeMenu, { passive: true });
   }
 
   if (el.menu) {
