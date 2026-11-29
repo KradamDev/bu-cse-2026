@@ -3712,18 +3712,6 @@ td.is-lab::before { font-weight: 600; }
   color: var(--muted);
 }
 
-.chat-filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  gap: 12px;
-  align-items: end;
-  margin-top: 14px;
-}
-
-@media (max-width: 700px) {
-  .chat-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
-
 .chat-log-panel { margin-top: 14px; padding: 0; }
 
 .chat-log {

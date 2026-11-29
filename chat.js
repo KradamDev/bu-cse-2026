@@ -11,11 +11,7 @@
 
   var state = {
     session: null,
-    profile: null,
-    people: [],
-    person: "",
-    from: "",
-    to: ""
+    profile: null
   };
 
   var el = {
@@ -29,10 +25,6 @@
     whoami: document.querySelector("[data-whoami]"),
     signOut: document.querySelector("[data-signout]"),
     log: document.querySelector("[data-log]"),
-    person: document.querySelector("[data-filter-person]"),
-    from: document.querySelector("[data-filter-from]"),
-    to: document.querySelector("[data-filter-to]"),
-    clear: document.querySelector("[data-filter-clear]"),
     composer: document.querySelector("[data-composer]"),
     send: document.querySelector("[data-send]"),
     count: document.querySelector("[data-count]")
@@ -102,7 +94,6 @@
 
         if (el.whoami) el.whoami.textContent = state.profile.display_name;
         show(el.chat);
-        loadPeople();
         loadMessages();
       });
   }
@@ -164,31 +155,12 @@
   }
 
   /* --- messages ---------------------------------------------------------- */
-  function loadPeople() {
-    db.from("profiles").select("id, display_name").order("display_name")
-      .then(function (res) {
-        if (res.error || !res.data) return;
-        state.people = res.data;
-        if (!el.person) return;
-        el.person.innerHTML = '<option value="">Everyone</option>' +
-          res.data.map(function (p) {
-            return '<option value="' + esc(p.id) + '">' + esc(p.display_name) + "</option>";
-          }).join("");
-        el.person.value = state.person;
-      });
-  }
-
   function loadMessages() {
-    var q = db.from("messages_with_author")
+    db.from("messages_with_author")
       .select("id, sender_id, body, created_at, display_name")
       .order("created_at", { ascending: false })
-      .limit(120);
-
-    if (state.person) q = q.eq("sender_id", state.person);
-    if (state.from) q = q.gte("created_at", state.from + "T00:00:00");
-    if (state.to) q = q.lte("created_at", state.to + "T23:59:59");
-
-    q.then(function (res) {
+      .limit(120)
+      .then(function (res) {
       if (res.error) return error(res.error.message);
       render(res.data || []);
     });
@@ -216,34 +188,6 @@
       el.count.textContent = rows.length + (rows.length === 1 ? " message" : " messages");
     }
     el.log.scrollTop = el.log.scrollHeight;
-  }
-
-  if (el.person) {
-    el.person.addEventListener("change", function () {
-      state.person = el.person.value;
-      loadMessages();
-    });
-  }
-  if (el.from) {
-    el.from.addEventListener("change", function () {
-      state.from = el.from.value;
-      loadMessages();
-    });
-  }
-  if (el.to) {
-    el.to.addEventListener("change", function () {
-      state.to = el.to.value;
-      loadMessages();
-    });
-  }
-  if (el.clear) {
-    el.clear.addEventListener("click", function () {
-      state.person = ""; state.from = ""; state.to = "";
-      if (el.person) el.person.value = "";
-      if (el.from) el.from.value = "";
-      if (el.to) el.to.value = "";
-      loadMessages();
-    });
   }
 
   if (el.composer) {
