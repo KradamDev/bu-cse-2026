@@ -257,6 +257,20 @@ grant execute on function public.claim_profile(text, text, text) to authenticate
 
 
 -- --------------------------------------------------------------------------
+-- 5c. Pinning
+-- A pinned message sits at the top of the chat. Any classmate may pin or
+-- unpin one; the column grant below is what stops the same update touching a
+-- message's text or its author.
+-- --------------------------------------------------------------------------
+alter table public.messages add column if not exists pinned_at timestamptz;
+alter table public.messages add column if not exists pinned_by uuid
+  references public.profiles (id) on delete set null;
+
+create index if not exists messages_pinned_idx
+  on public.messages (pinned_at desc) where pinned_at is not null;
+
+
+-- --------------------------------------------------------------------------
 -- 6. Rules
 -- --------------------------------------------------------------------------
 drop policy if exists profiles_read on public.profiles;
@@ -285,6 +299,12 @@ create policy messages_insert on public.messages
   for insert to authenticated
   with check (sender_id = auth.uid() and public.is_member());
 
+drop policy if exists messages_pin on public.messages;
+create policy messages_pin on public.messages
+  for update to authenticated
+  using (public.is_member())
+  with check (public.is_member());
+
 drop policy if exists messages_delete on public.messages;
 create policy messages_delete on public.messages
   for delete to authenticated
@@ -307,6 +327,8 @@ grant select on public.profiles to authenticated;
 grant update (display_name, batch) on public.profiles to authenticated;
 
 grant select, insert, delete on public.messages to authenticated;
+-- an update may only ever touch the two pin columns
+grant update (pinned_at, pinned_by) on public.messages to authenticated;
 
 grant usage, select on all sequences in schema public to authenticated;
 
@@ -326,12 +348,16 @@ revoke all on public.messages from anon;
 -- security_invoker keeps the caller's permissions, so the policies above
 -- still apply through the view.
 -- --------------------------------------------------------------------------
-create or replace view public.messages_with_author
+drop view if exists public.messages_with_author;
+
+create view public.messages_with_author
 with (security_invoker = true) as
 select m.id,
        m.sender_id,
        m.body,
        m.created_at,
+       m.pinned_at,
+       m.pinned_by,
        p.display_name
 from public.messages m
 join public.profiles p on p.id = m.sender_id;

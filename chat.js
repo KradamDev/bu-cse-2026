@@ -11,8 +11,11 @@
 
   var state = {
     session: null,
-    profile: null
+    profile: null,
+    pinned: []
   };
+
+  var menuState = { id: null, mine: false, pinned: false, confirming: false };
 
   var el = {
     auth: document.querySelector("[data-auth-panel]"),
@@ -24,6 +27,11 @@
     error: document.querySelector("[data-error]"),
     signOut: document.querySelector("[data-signout]"),
     log: document.querySelector("[data-log]"),
+    pin: document.querySelector("[data-pin]"),
+    pinText: document.querySelector("[data-pin-text]"),
+    pinLabel: document.querySelector("[data-pin-label]"),
+    unpin: document.querySelector("[data-unpin]"),
+    menu: document.querySelector("[data-msg-menu]"),
     composer: document.querySelector("[data-composer]"),
     send: document.querySelector("[data-send]"),
     count: document.querySelector("[data-count]")
@@ -95,6 +103,7 @@
         if (el.signOut) el.signOut.hidden = false;
         show(el.chat);
         loadMessages();
+        loadPinned();
       });
   }
 
@@ -161,35 +170,237 @@
   }
 
   /* --- messages ---------------------------------------------------------- */
+  function dayLabel(iso) {
+    var d = new Date(iso), now = new Date();
+    function same(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate();
+    }
+    if (same(d, now)) return "Today";
+    var y = new Date(now);
+    y.setDate(now.getDate() - 1);
+    if (same(d, y)) return "Yesterday";
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function clock(iso) {
+    return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  }
+
   function loadMessages() {
     db.from("messages_with_author")
-      .select("id, sender_id, body, created_at, display_name")
+      .select("id, sender_id, body, created_at, pinned_at, display_name")
       .order("created_at", { ascending: false })
-      .limit(120)
+      .limit(150)
       .then(function (res) {
-      if (res.error) return error(res.error.message);
-      render(res.data || []);
-    });
+        if (res.error) return error(res.error.message);
+        render(res.data || []);
+      });
   }
+
+  function loadPinned() {
+    db.from("messages_with_author")
+      .select("id, body, display_name, pinned_at")
+      .not("pinned_at", "is", null)
+      .order("pinned_at", { ascending: false })
+      .limit(5)
+      .then(function (res) {
+        if (res.error) return;
+        state.pinned = res.data || [];
+        renderPin();
+      });
+  }
+
+  function renderPin() {
+    if (!el.pin) return;
+    if (!state.pinned.length) {
+      el.pin.hidden = true;
+      return;
+    }
+    var top = state.pinned[0];
+    el.pin.hidden = false;
+    el.pinLabel.textContent = state.pinned.length > 1
+      ? "Pinned · " + state.pinned.length + " messages"
+      : "Pinned message";
+    el.pinText.textContent = top.display_name + ": " + top.body;
+    if (el.unpin) el.unpin.setAttribute("data-unpin-id", top.id);
+  }
+
+  var PIN_GLYPH =
+    '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6z"/><path d="M12 15v5"/></svg>';
+
+  var MORE_GLYPH =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/>' +
+    '<circle cx="12" cy="19" r="1.7"/></svg>';
 
   function render(rows) {
     if (!el.log) return;
     rows = rows.slice().reverse();
 
     if (!rows.length) {
-      el.log.innerHTML = '<p class="chat-empty">No messages in this view yet.</p>';
+      el.log.innerHTML = '<p class="chat-empty">No messages yet. Say hello.</p>';
       return;
     }
 
-    el.log.innerHTML = rows.map(function (m) {
-      var mine = state.session && m.sender_id === state.session.user.id;
-      return '<article class="msg' + (mine ? " is-mine" : "") + '">' +
-        '<div class="msg__head"><b>' + esc(m.display_name) + "</b>" +
-        "<time>" + esc(when(m.created_at)) + "</time></div>" +
-        '<p class="msg__body">' + esc(m.body).replace(/\n/g, "<br>") + "</p></article>";
-    }).join("");
+    var out = "";
+    var lastDay = "";
 
+    rows.forEach(function (m) {
+      var mine = state.session && m.sender_id === state.session.user.id;
+      var day = dayLabel(m.created_at);
+      if (day !== lastDay) {
+        out += '<div class="chat-day"><span>' + esc(day) + "</span></div>";
+        lastDay = day;
+      }
+      out += '<article class="msg' + (mine ? " is-mine" : "") + '"' +
+        ' data-id="' + esc(m.id) + '" data-mine="' + (mine ? "1" : "0") + '"' +
+        ' data-pinned="' + (m.pinned_at ? "1" : "0") + '">' +
+        '<div class="msg__bubble">' +
+        (mine ? "" : '<span class="msg__name">' + esc(m.display_name) + "</span>") +
+        '<p class="msg__body">' + esc(m.body).replace(/\n/g, "<br>") + "</p>" +
+        '<span class="msg__meta">' + (m.pinned_at ? PIN_GLYPH : "") +
+        "<time>" + esc(clock(m.created_at)) + "</time></span>" +
+        "</div>" +
+        '<button class="msg__more" type="button" aria-label="Message actions">' +
+        MORE_GLYPH + "</button>" +
+        "</article>";
+    });
+
+    el.log.innerHTML = out;
     el.log.scrollTop = el.log.scrollHeight;
+  }
+
+  /* --- pin and delete ---------------------------------------------------- */
+  function setPin(id, on) {
+    db.from("messages")
+      .update(on
+        ? { pinned_at: new Date().toISOString(), pinned_by: state.session.user.id }
+        : { pinned_at: null, pinned_by: null })
+      .eq("id", id)
+      .then(function (res) {
+        if (res.error) return error(res.error.message);
+        error("");
+        loadMessages();
+        loadPinned();
+      });
+  }
+
+  function removeMessage(id) {
+    db.from("messages").delete().eq("id", id).then(function (res) {
+      if (res.error) return error(res.error.message);
+      error("");
+      loadMessages();
+      loadPinned();
+    });
+  }
+
+  /* --- the little action menu -------------------------------------------- */
+  function menuHtml(confirming) {
+    if (confirming) {
+      return '<button class="msg-menu__item is-danger" type="button" data-act="delete">' +
+        "Delete for everyone</button>" +
+        '<button class="msg-menu__item" type="button" data-act="cancel">Cancel</button>';
+    }
+    return '<button class="msg-menu__item" type="button" data-act="pin">' +
+      (menuState.pinned ? "Unpin" : "Pin") + "</button>" +
+      (menuState.mine
+        ? '<button class="msg-menu__item" type="button" data-act="delete">Delete</button>'
+        : "") +
+      '<button class="msg-menu__item" type="button" data-act="cancel">Cancel</button>';
+  }
+
+  function openMenu(btn, article) {
+    if (!el.menu || !article) return;
+    menuState.id = article.getAttribute("data-id");
+    menuState.mine = article.getAttribute("data-mine") === "1";
+    menuState.pinned = article.getAttribute("data-pinned") === "1";
+    menuState.confirming = false;
+
+    el.menu.innerHTML = menuHtml(false);
+    el.menu.hidden = false;
+
+    var r = btn.getBoundingClientRect();
+    var w = el.menu.offsetWidth || 176;
+    var h = el.menu.offsetHeight || 120;
+    var left = Math.min(Math.max(8, r.right - w), window.innerWidth - w - 8);
+    var top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+
+    el.menu.style.left = left + "px";
+    el.menu.style.top = top + "px";
+  }
+
+  function closeMenu() {
+    if (el.menu) el.menu.hidden = true;
+    menuState.confirming = false;
+  }
+
+  if (el.log) {
+    el.log.addEventListener("click", function (event) {
+      var more = event.target.closest(".msg__more");
+      if (!more) return;
+      event.stopPropagation();
+      openMenu(more, more.closest(".msg"));
+    });
+
+    /* a long press on a phone arrives as contextmenu */
+    el.log.addEventListener("contextmenu", function (event) {
+      var article = event.target.closest(".msg");
+      if (!article) return;
+      event.preventDefault();
+      openMenu(article.querySelector(".msg__more"), article);
+    });
+
+    el.log.addEventListener("scroll", closeMenu);
+  }
+
+  if (el.menu) {
+    el.menu.addEventListener("click", function (event) {
+      /* without this the document handler below sees a target that the
+         re-render has already detached, and closes the menu mid-confirm */
+      event.stopPropagation();
+      var btn = event.target.closest("[data-act]");
+      if (!btn) return;
+      var act = btn.getAttribute("data-act");
+
+      if (act === "cancel") return closeMenu();
+
+      if (act === "pin") {
+        setPin(menuState.id, !menuState.pinned);
+        return closeMenu();
+      }
+
+      if (act === "delete") {
+        if (!menuState.confirming) {
+          menuState.confirming = true;
+          el.menu.innerHTML = menuHtml(true);
+          return;
+        }
+        removeMessage(menuState.id);
+        return closeMenu();
+      }
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    if (el.menu && !el.menu.hidden && !event.target.closest("[data-msg-menu]") &&
+        !event.target.closest(".msg__more")) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeMenu();
+  });
+
+  if (el.unpin) {
+    el.unpin.addEventListener("click", function () {
+      var id = el.unpin.getAttribute("data-unpin-id");
+      if (id) setPin(id, false);
+    });
   }
 
   if (el.composer) {
@@ -219,8 +430,15 @@
   }
 
   /* --- live updates ------------------------------------------------------ */
+  function refresh() {
+    if (!state.profile) return;
+    loadMessages();
+    loadPinned();
+  }
+
   db.channel("bu-chat")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" },
-      function () { if (state.profile) loadMessages(); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, refresh)
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, refresh)
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, refresh)
     .subscribe();
 })();
