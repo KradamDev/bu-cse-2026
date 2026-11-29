@@ -129,6 +129,12 @@
       .then(function (res) { if (res.error) error(res.error.message); });
   };
 
+  /* and this when it could not get one, with the reason attached — a bare
+     null cannot tell a dismissal from a misconfigured certificate */
+  window.onNativeGoogleTokenError = function (reason) {
+    error("Google sign-in failed" + (reason ? ": " + reason : ""));
+  };
+
   if (el.signOut) {
     el.signOut.addEventListener("click", function () {
       db.auth.signOut().then(function () { boot(null); });
