@@ -27,6 +27,7 @@
     signup: document.querySelector("[data-form='signup']"),
     login: document.querySelector("[data-form='login']"),
     claimForm: document.querySelector("[data-form='claim']"),
+    claimName: document.querySelector("[data-claim-name]"),
     googleBtns: document.querySelectorAll("[data-google]"),
     error: document.querySelector("[data-error]"),
     whoami: document.querySelector("[data-whoami]"),
@@ -52,10 +53,13 @@
     [el.auth, el.claim, el.chat].forEach(function (n) { if (n) n.hidden = n !== node; });
   }
 
+  /* every panel has its own error slot; write to all of them so the message
+     shows wherever the person happens to be */
   function error(msg) {
-    if (!el.error) return;
-    el.error.textContent = msg || "";
-    el.error.hidden = !msg;
+    document.querySelectorAll("[data-error]").forEach(function (node) {
+      node.textContent = msg || "";
+      node.hidden = !msg;
+    });
   }
 
   function when(iso) {
@@ -90,6 +94,12 @@
         state.profile = res.data || null;
 
         if (!state.profile) {
+          if (el.claimName) {
+            var meta = (state.session.user && state.session.user.user_metadata) || {};
+            var known = (meta.display_name || meta.full_name || meta.name ||
+              (state.session.user.email || "").split("@")[0] || "").trim();
+            el.claimName.textContent = known || "your account";
+          }
           show(el.claim);
           return;
         }
@@ -210,7 +220,6 @@
       busy(btn, true);
       error("");
       db.rpc("claim_profile", {
-        p_display_name: f.elements.display_name.value.trim(),
         p_invite_code: f.elements.invite_code.value.trim(),
         p_batch: f.elements.batch.value
       }).then(function (res) {

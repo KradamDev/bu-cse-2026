@@ -163,11 +163,14 @@ create trigger on_auth_user_created
 -- 5b. Claiming a profile after Google sign-in
 -- Signing in with Google does not carry an invite code, so the trigger above
 -- creates nothing. This function is how such an account joins the class: the
--- page collects a name and a code after sign-in and calls this once.
+-- page asks for the code, and the name comes from the Google account itself
+-- rather than from a form.
 -- --------------------------------------------------------------------------
+drop function if exists public.claim_profile(text, text, text);
+
 create or replace function public.claim_profile(
-  p_display_name text,
   p_invite_code  text,
+  p_display_name text default null,
   p_batch        text default 'B1'
 )
 returns public.profiles
@@ -176,11 +179,14 @@ security definer
 set search_path = public
 as $$
 declare
-  v_name  text := btrim(coalesce(p_display_name, ''));
   v_code  text := btrim(coalesce(p_invite_code, ''));
+  v_name  text := btrim(coalesce(p_display_name, ''));
   v_batch text := coalesce(p_batch, 'B1');
+  v_meta  jsonb;
+  v_email text;
   v_ok    boolean;
   v_row   public.profiles;
+  i       integer;
 begin
   if auth.uid() is null then
     raise exception 'not signed in';
@@ -192,8 +198,23 @@ begin
     return v_row;
   end if;
 
-  if char_length(v_name) < 2 then
-    raise exception 'name must be at least two characters';
+  -- the name is read from the account, not typed into a form
+  if v_name = '' then
+    select u.raw_user_meta_data, u.email
+      into v_meta, v_email
+      from auth.users u
+     where u.id = auth.uid();
+
+    v_name := coalesce(
+      nullif(btrim(v_meta ->> 'display_name'), ''),
+      nullif(btrim(v_meta ->> 'full_name'), ''),
+      nullif(btrim(v_meta ->> 'name'), ''),
+      nullif(split_part(coalesce(v_email, ''), '@', 1), '')
+    );
+  end if;
+
+  if v_name is null or char_length(v_name) < 2 then
+    raise exception 'could not read a name from your account';
   end if;
 
   if v_batch not in ('B1', 'B2') then
@@ -212,13 +233,21 @@ begin
 
   update public.invite_codes set uses = uses + 1 where code = v_code;
 
-  begin
-    insert into public.profiles (id, display_name, batch)
-    values (auth.uid(), v_name, v_batch)
-    returning * into v_row;
-  exception when unique_violation then
-    raise exception 'that display name is already taken';
-  end;
+  -- two classmates can share a name; the second becomes "Name 2"
+  for i in 1..9 loop
+    begin
+      insert into public.profiles (id, display_name, batch)
+      values (auth.uid(),
+              case when i = 1 then v_name else v_name || ' ' || i end,
+              v_batch)
+      returning * into v_row;
+      exit;
+    exception when unique_violation then
+      if i = 9 then
+        raise exception 'that display name is taken, and so are its variants';
+      end if;
+    end;
+  end loop;
 
   return v_row;
 end;
