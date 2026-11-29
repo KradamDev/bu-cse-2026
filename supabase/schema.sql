@@ -292,6 +292,36 @@ create policy messages_delete on public.messages
 
 
 -- --------------------------------------------------------------------------
+-- 6b. Privileges
+-- Row level security decides which rows a classmate may touch; these grants
+-- decide which tables and columns they may touch at all. Supabase normally
+-- sets them for tables it creates itself, but being explicit here means the
+-- schema works the same on any project and after any reset.
+--
+-- 'permission denied for table profiles' in the browser means this block has
+-- not run yet.
+-- --------------------------------------------------------------------------
+grant usage on schema public to authenticated;
+
+grant select on public.profiles to authenticated;
+grant update (display_name, batch) on public.profiles to authenticated;
+
+grant select, insert, delete on public.messages to authenticated;
+
+grant usage, select on all sequences in schema public to authenticated;
+
+grant execute on function public.is_member() to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.claim_profile(text, text, text) to authenticated;
+
+-- the code list stays closed to the browser; the security-definer functions
+-- above can still read it
+revoke all on public.invite_codes from anon, authenticated;
+revoke all on public.profiles from anon;
+revoke all on public.messages from anon;
+
+
+-- --------------------------------------------------------------------------
 -- 7. A read view that carries the author's name
 -- security_invoker keeps the caller's permissions, so the policies above
 -- still apply through the view.
