@@ -3808,11 +3808,7 @@ td.is-lab::before { font-weight: 600; }
 .chat-page .wrap { z-index: 2; }
 
 /* --- the chat page runs tight under the header ------------------------ */
-.chat-page .page-head { padding: 16px 0 12px; }
-
-.chat-page .page-head .chat-top { margin-bottom: 0; }
-
-.chat-page .section { padding: 0 0 8px; }
+.chat-page .section { padding: 10px 0 8px; }
 
 .chat-page .chat-log-panel { margin-top: 0; }
 
@@ -4028,7 +4024,7 @@ td.is-lab::before { font-weight: 600; }
 [data-theme="dark"] .chat-pin__close:hover { background: rgba(255, 255, 255, 0.08); }
 
 /* the eyebrow row steps down so the fixed banner never covers it */
-.chat-page.has-pin .page-head { padding-top: 86px; }
+.chat-page.has-pin .chat-shell { padding-top: 76px; }
 
 /* the message the banner points at, when you land on it */
 .msg.is-flash .msg__bubble {
@@ -4087,15 +4083,6 @@ td.is-lab::before { font-weight: 600; }
 
 [data-theme="dark"] .msg-menu__item.is-danger { color: #ff9d8f; }
 
-/* --- eyebrow row with Sign out at the right --------------------------- */
-.chat-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
 /* --- messages sit straight on the page, no card ----------------------- */
 .chat-log-panel {
   border-radius: 0;
@@ -4108,8 +4095,6 @@ td.is-lab::before { font-weight: 600; }
 }
 
 /* --- Sign out, in the header ------------------------------------------ */
-.chat-page .chat-top { justify-content: flex-start; }
-
 .chat-signout {
   margin-left: auto;
   margin-right: 10px;
