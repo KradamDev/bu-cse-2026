@@ -203,7 +203,7 @@
     db.from("pins")
       .select("message_id, created_at")
       .order("created_at", { ascending: false })
-      .limit(20)
+      .limit(1)
       .then(function (res) {
         if (res.error || !res.data || !res.data.length) {
           state.pinned = [];
@@ -232,13 +232,13 @@
     if (!el.pin) return;
     if (!state.pinned.length) {
       el.pin.hidden = true;
+      document.body.classList.remove("has-pin");
       return;
     }
     var top = state.pinned[0];
     el.pin.hidden = false;
-    el.pinLabel.textContent = state.pinned.length > 1
-      ? "Pinned · " + state.pinned.length + " messages"
-      : "Pinned message";
+    document.body.classList.add("has-pin");
+    el.pinLabel.textContent = "Pinned message";
     el.pinText.textContent = top.display_name + ": " + top.body;
     if (el.unpin) el.unpin.setAttribute("data-unpin-id", top.id);
   }
@@ -302,16 +302,24 @@
   }
 
   /* --- pin and delete ---------------------------------------------------- */
+  /* only one pin per person: a new pin replaces the old one */
   function setPin(id, on) {
-    var query = on
-      ? db.from("pins").insert({ user_id: state.session.user.id, message_id: Number(id) })
-      : db.from("pins").delete().eq("message_id", id).eq("user_id", state.session.user.id);
+    var uid = state.session.user.id;
 
-    query.then(function (res) {
-      if (res.error) return error(res.error.message);
-      error("");
-      loadPinned();
+    if (!on) {
+      return db.from("pins").delete().eq("message_id", Number(id)).eq("user_id", uid)
+        .then(afterPin);
+    }
+
+    db.from("pins").delete().eq("user_id", uid).then(function () {
+      db.from("pins").insert({ user_id: uid, message_id: Number(id) }).then(afterPin);
     });
+  }
+
+  function afterPin(res) {
+    if (res && res.error) return error(res.error.message);
+    error("");
+    loadPinned();
   }
 
   function removeMessage(id) {
@@ -421,6 +429,21 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") closeMenu();
   });
+
+  /* tapping the banner walks to the message it points at */
+  var pinJump = document.querySelector("[data-pin-jump]");
+  if (pinJump) {
+    pinJump.addEventListener("click", function () {
+      var top = state.pinned[0];
+      if (!top) return;
+      var target = el.log && el.log.querySelector('.msg[data-id="' + top.id + '"]');
+      if (!target) return error("That message is further up than this view goes.");
+      error("");
+      target.scrollIntoView({ block: "center", behavior: "smooth" });
+      target.classList.add("is-flash");
+      setTimeout(function () { target.classList.remove("is-flash"); }, 1700);
+    });
+  }
 
   if (el.unpin) {
     el.unpin.addEventListener("click", function () {

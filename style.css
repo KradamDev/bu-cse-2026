@@ -3952,36 +3952,57 @@ td.is-lab::before { font-weight: 600; }
   .msg__more { opacity: 1; }
 }
 
-/* --- pinned banner ----------------------------------------------------- */
+/* --- pinned banner, fixed under the header --------------------------- */
 .chat-pin {
+  position: fixed;
+  top: 74px;
+  left: 16px;
+  right: 108px;
+  z-index: 54;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
+  gap: 6px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--line-strong);
   border-left: 3px solid var(--accent);
   border-radius: 10px;
   background: var(--paper-2);
-  color: var(--accent);
+  box-shadow: 0 12px 26px -18px rgba(20, 18, 16, 0.55);
 }
 
-.chat-pin__text { flex: 1 1 auto; min-width: 0; }
+[data-theme="dark"] .chat-pin { background: #221d17; }
+
+.chat-pin[hidden] { display: none; }
+
+.chat-pin__jump {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-pin__text { min-width: 0; }
 
 .chat-pin__label {
   display: block;
-  margin-bottom: 2px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
 }
 
-.chat-pin__text p {
-  margin: 0;
+.chat-pin__body {
+  display: block;
   font-size: 12.5px;
-  line-height: 1.4;
+  line-height: 1.35;
   color: var(--ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4002,6 +4023,26 @@ td.is-lab::before { font-weight: 600; }
 }
 
 .chat-pin__close:hover { background: rgba(20, 18, 16, 0.06); color: var(--ink); }
+
+[data-theme="dark"] .chat-pin__close:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* the eyebrow row steps down so the fixed banner never covers it */
+.chat-page.has-pin .page-head { padding-top: 74px; }
+
+/* the message the banner points at, when you land on it */
+.msg.is-flash .msg__bubble {
+  animation: msg-flash 1600ms ease;
+}
+
+@keyframes msg-flash {
+  0%   { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.55); }
+  30%  { box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.28); }
+  100% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0); }
+}
+
+@media (max-width: 859px) {
+  .chat-pin { top: 68px; left: 12px; right: 100px; }
+}
 
 /* --- the action menu --------------------------------------------------- */
 .msg-menu {

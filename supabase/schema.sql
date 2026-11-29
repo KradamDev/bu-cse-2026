@@ -281,6 +281,9 @@ create table if not exists public.pins (
 
 create index if not exists pins_user_idx on public.pins (user_id, created_at desc);
 
+-- one pin per person, enforced here rather than trusted to the page
+create unique index if not exists pins_one_per_user on public.pins (user_id);
+
 alter table public.pins enable row level security;
 
 

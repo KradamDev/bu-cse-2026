@@ -143,14 +143,16 @@
       <!-- the chat -------------------------------------------------------- -->
       <div data-chat-panel class="chat-shell" hidden>
         <div class="chat-pin" data-pin hidden>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6z"/><path d="M12 15v5"/>
-          </svg>
-          <div class="chat-pin__text">
-            <span class="chat-pin__label" data-pin-label>Pinned message</span>
-            <p data-pin-text></p>
-          </div>
+          <button class="chat-pin__jump" type="button" data-pin-jump aria-label="Go to the pinned message">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6z"/><path d="M12 15v5"/>
+            </svg>
+            <span class="chat-pin__text">
+              <span class="chat-pin__label" data-pin-label>Pinned message</span>
+              <span class="chat-pin__body" data-pin-text></span>
+            </span>
+          </button>
           <button class="chat-pin__close" type="button" data-unpin aria-label="Unpin message">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
