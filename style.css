@@ -3852,3 +3852,12 @@ td.is-lab::before { font-weight: 600; }
    then paints over the bar. Lifting the wrapper on this page puts the
    composer back on top. */
 .chat-page .wrap { z-index: 2; }
+
+/* --- the chat page runs tight under the header ------------------------ */
+.chat-page .page-head { padding: 16px 0 12px; }
+
+.chat-page .page-head .chat-top { margin-bottom: 0; }
+
+.chat-page .section { padding: 0 0 8px; }
+
+.chat-page .chat-log-panel { margin-top: 0; }
