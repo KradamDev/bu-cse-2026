@@ -3997,9 +3997,11 @@ td.is-lab::before { font-weight: 600; }
 
 .chat-art {
   display: block;
-  width: min(230px, 64%);
+  /* wide enough to carry the card on its own, without running past its edge */
+  width: 100%;
+  max-width: 340px;
   height: auto;
-  margin: 2px auto 20px;
+  margin: 0 auto;
 }
 
 [data-theme="dark"] .chat-art {
@@ -4008,13 +4010,26 @@ td.is-lab::before { font-weight: 600; }
   opacity: 0.94;
 }
 
-/* the picture already separates the note from the button */
-.chat-page .chat-art + .auth-google { margin-top: 0; }
+/* picture, note and button share one centred column */
+.chat-page [data-auth-panel] .chat-note {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+/* the Google button is the only action, so it sits centred under the picture */
+.chat-page .auth-google {
+  display: flex;
+  width: fit-content;
+  margin: 24px auto 4px;
+}
 
 @media (max-width: 620px) {
 .chat-page [data-auth-panel], .chat-page [data-claim-panel] { margin-top: 16px; }
 
-  .chat-art { width: min(190px, 58%); margin-bottom: 16px; }
+  .chat-art { max-width: none; }
+
+  .chat-page .auth-google { margin-top: 20px; }
 }
 
 
