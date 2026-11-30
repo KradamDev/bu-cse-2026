@@ -4194,3 +4194,9 @@ td.is-lab::before { font-weight: 600; }
 
   .chat-art { width: min(190px, 58%); margin-bottom: 16px; }
 }
+
+/* --- the separator between Privacy and Terms in the footer ------------ */
+.foot-sep {
+  margin: 0 6px;
+  color: var(--line-strong);
+}
