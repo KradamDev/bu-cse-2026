@@ -374,23 +374,6 @@
     attBtn.setAttribute("aria-current", "page");
   }
 
-  /* --- Chat button, stacked above it ------------------------------------- */
-  var chatBtn = document.createElement("a");
-  chatBtn.className = "fab-chat";
-  chatBtn.href = "chat.html";
-  chatBtn.setAttribute("aria-label", "Class chat");
-  chatBtn.innerHTML =
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M21 11.6a8.4 8.4 0 0 1-9 8.3 9.6 9.6 0 0 1-3.2-.6L4 21l1.4-3.6A8 8 0 0 1 4 11.6 ' +
-    'a8.4 8.4 0 0 1 8.5-8.3A8.4 8.4 0 0 1 21 11.6z"/></svg>';
-  var fabLane = document.createElement("div");
-  fabLane.className = "fab-lane";
-  document.body.appendChild(fabLane);
-  fabLane.appendChild(chatBtn);
-
-  if (location.pathname.indexOf("chat") !== -1) chatBtn.classList.add("is-current");
-
   /* --- Back to top ------------------------------------------------------- */
   var toTop = document.createElement("button");
   toTop.type = "button";

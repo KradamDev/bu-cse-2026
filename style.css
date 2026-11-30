@@ -30,9 +30,7 @@
 }
 
 /* --- Reset ---------------------------------------------------------------- */
-*,
-*::before,
-*::after { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -67,8 +65,7 @@ body::before {
   -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 78%);
 }
 
-img,
-svg { display: block; max-width: 100%; }
+img, svg { display: block; max-width: 100%; }
 
 h1, h2, h3, h4 {
   margin: 0;
@@ -144,8 +141,7 @@ a { color: inherit; text-decoration: none; }
   transition: background-size 0.2s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
-.inline-link:hover,
-.inline-link:focus-visible {
+.inline-link:hover, .inline-link:focus-visible {
   color: var(--accent-ink);
   border-color: var(--accent);
   background-position: 0 0;
@@ -812,8 +808,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--muted);
 }
 
-.timetable--grid th,
-.timetable--grid td {
+.timetable--grid th, .timetable--grid td {
   border: 1px solid var(--line);
   padding: 8px 9px;
   text-align: left;
@@ -1035,12 +1030,14 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (min-width: 620px) {
-  .student-list--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.student-list--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+
 @media (min-width: 900px) {
-  .student-list--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.student-list--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
 
 .student-list li.is-hidden { display: none; }
 
@@ -1091,9 +1088,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--muted);
 }
 
-.field input,
-.field textarea,
-.field select {
+.field input, .field textarea, .field select {
   width: 100%;
   padding: 11px 13px;
   border: 1px solid var(--line);
@@ -1108,9 +1103,7 @@ a { color: inherit; text-decoration: none; }
 
 .field textarea { resize: vertical; min-height: 104px; }
 
-.field input:focus,
-.field textarea:focus,
-.field select:focus {
+.field input:focus, .field textarea:focus, .field select:focus {
   outline: none;
   border-color: var(--accent);
   background: var(--paper-2);
@@ -1424,7 +1417,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (min-width: 900px) {
-  :root { --gutter: 32px; }
+:root { --gutter: 32px; }
 
   .hero { padding: 44px 0 56px; }
   .hero__grid { grid-template-columns: 1.35fr 0.85fr; gap: 56px; align-items: start; }
@@ -1449,9 +1442,11 @@ a { color: inherit; text-decoration: none; }
   .stub { padding: 34px; }
 }
 
+
 @media (min-width: 1100px) {
-  .hero h1 { font-size: 5rem; }
+.hero h1 { font-size: 5rem; }
 }
+
 
 /* --- Mobile nav ----------------------------------------------------------- */
 @media (max-width: 859px) {
@@ -1489,11 +1484,12 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+html { scroll-behavior: auto; }
   .marquee__track { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
   * { transition-duration: 0.01ms !important; }
 }
+
 
 /* --- Download cards ------------------------------------------------------- */
 .file-grid {
@@ -1512,8 +1508,7 @@ a { color: inherit; text-decoration: none; }
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.file-card:hover,
-.file-card:focus-visible {
+.file-card:hover, .file-card:focus-visible {
   border-color: var(--line-strong);
   transform: translateY(-2px);
   box-shadow: var(--shadow);
@@ -1571,14 +1566,13 @@ a { color: inherit; text-decoration: none; }
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.file-card:hover .file-card__cta,
-.file-card:focus-visible .file-card__cta {
+.file-card:hover .file-card__cta, .file-card:focus-visible .file-card__cta {
   border-color: var(--ink);
   background: rgba(20, 18, 16, 0.04);
 }
 
 @media (min-width: 620px) {
-  .file-card {
+.file-card {
     grid-template-columns: auto 1fr auto;
     align-items: center;
     padding: 22px 24px;
@@ -1586,6 +1580,7 @@ a { color: inherit; text-decoration: none; }
   .file-card__icon { grid-row: span 1; width: 52px; height: 52px; }
   .file-card__cta { grid-column: auto; margin-top: 0; white-space: nowrap; }
 }
+
 
 /* --- Scheme table --------------------------------------------------------- */
 .scheme-table { min-width: 640px; }
@@ -1679,7 +1674,7 @@ a { color: inherit; text-decoration: none; }
 .photo-grid__item--strip img { object-position: center 20%; }
 
 @media (min-width: 620px) {
-  .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .photo-grid__item--strip { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
   .photo-grid__item--lead {
     grid-column: span 2;
@@ -1688,6 +1683,7 @@ a { color: inherit; text-decoration: none; }
     height: 100%;
   }
 }
+
 
 /* --- Photo wall (full gallery page) --------------------------------------- */
 .photo-wall {
@@ -1742,9 +1738,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (min-width: 620px) {
-  .photo-wall { columns: 3; column-gap: 10px; }
+.photo-wall { columns: 3; column-gap: 10px; }
   .photo-wall__item { margin-bottom: 10px; }
 }
+
 
 .wall-foot {
   display: flex;
@@ -1885,15 +1882,15 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* each shape takes its own lap around the viewport */
-.bg-art__ring   { animation-duration: 96s, 260s;  animation-delay: -12s, 0s;  width: 320px; height: 320px; }
-.bg-art__tri    { animation-duration: 128s, 320s; animation-delay: -40s, -30s; width: 260px; height: 260px; }
-.bg-art__plus   { animation-duration: 84s, 200s;  animation-delay: -64s, -70s; width: 180px; height: 180px; }
-.bg-art__arc    { animation-duration: 112s, 300s; animation-delay: -8s, -120s; width: 240px; height: 240px; }
+.bg-art__ring { animation-duration: 96s, 260s;  animation-delay: -12s, 0s;  width: 320px; height: 320px; }
+.bg-art__tri { animation-duration: 128s, 320s; animation-delay: -40s, -30s; width: 260px; height: 260px; }
+.bg-art__plus { animation-duration: 84s, 200s;  animation-delay: -64s, -70s; width: 180px; height: 180px; }
+.bg-art__arc { animation-duration: 112s, 300s; animation-delay: -8s, -120s; width: 240px; height: 240px; }
 .bg-art__square { animation-duration: 140s, 280s; animation-delay: -96s, -50s; width: 200px; height: 200px; opacity: 0.07; }
-.bg-art__hex    { animation-duration: 104s, 340s; animation-delay: -24s, -200s; width: 230px; height: 230px; }
-.bg-art__dots   { animation-duration: 150s, 220s; animation-delay: -70s, -20s; width: 300px; height: 300px; opacity: 0.06; }
-.bg-art__wave   { animation-duration: 118s, 240s; animation-delay: -110s, -90s; width: 280px; height: 280px; opacity: 0.075; }
-.bg-art__cross  { animation-duration: 90s, 180s;  animation-delay: -34s, -10s; width: 150px; height: 150px; opacity: 0.07; }
+.bg-art__hex { animation-duration: 104s, 340s; animation-delay: -24s, -200s; width: 230px; height: 230px; }
+.bg-art__dots { animation-duration: 150s, 220s; animation-delay: -70s, -20s; width: 300px; height: 300px; opacity: 0.06; }
+.bg-art__wave { animation-duration: 118s, 240s; animation-delay: -110s, -90s; width: 280px; height: 280px; opacity: 0.075; }
+.bg-art__cross { animation-duration: 90s, 180s;  animation-delay: -34s, -10s; width: 150px; height: 150px; opacity: 0.07; }
 
 /* travelling path: a slow lap through all four corners */
 @keyframes bg-roam {
@@ -1911,14 +1908,16 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 700px) {
-  .bg-art__shape { width: 150px; height: 150px; opacity: 0.07; }
+.bg-art__shape { width: 150px; height: 150px; opacity: 0.07; }
   .bg-art__ring { width: 190px; height: 190px; }
   .bg-art__dots { width: 190px; height: 190px; }
 }
 
+
 @media (prefers-reduced-motion: reduce) {
-  .bg-art__shape { animation: none !important; }
+.bg-art__shape { animation: none !important; }
 }
+
 
 /* --- Load more (photo wall) ----------------------------------------------- */
 .wall-more {
@@ -1967,9 +1966,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (min-width: 780px) {
-  .about-cols { grid-template-columns: 1fr 1fr; gap: 24px; }
+.about-cols { grid-template-columns: 1fr 1fr; gap: 24px; }
   .about-section { padding: 68px 0; }
 }
+
 
 .project-card {
   display: grid;
@@ -2093,8 +2093,9 @@ td.is-lab::before {
 }
 
 @media (min-width: 620px) {
-  .today-strip__list { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.today-strip__list { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 }
+
 
 .today-strip__list li {
   display: grid;
@@ -2137,7 +2138,7 @@ td.is-lab::before {
 .bottom-nav { display: none; }
 
 @media (max-width: 859px) {
-  body { padding-bottom: 78px; }
+body { padding-bottom: 78px; }
 
   /* the bottom bar replaces the hamburger menu */
   .nav-toggle { display: none !important; }
@@ -2194,6 +2195,7 @@ td.is-lab::before {
   }
 }
 
+
 /* --- Section jump bar ----------------------------------------------------- */
 .section-nav {
   display: flex;
@@ -2217,8 +2219,7 @@ td.is-lab::before {
   transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
 }
 
-.section-nav a:hover,
-.section-nav a:focus-visible {
+.section-nav a:hover, .section-nav a:focus-visible {
   border-color: var(--ink);
   background: rgba(20, 18, 16, 0.04);
 }
@@ -2320,8 +2321,7 @@ td.is-lab::before {
 [data-theme="dark"] .badge-2026 { color: #17150f; }
 
 [data-theme="dark"] td.is-lab { background: #221d14; }
-[data-theme="dark"] .timetable--grid tbody tr.is-today td,
-[data-theme="dark"] .timetable--grid tbody tr.is-today th[scope="row"] { background: #2a2114; }
+[data-theme="dark"] .timetable--grid tbody tr.is-today td, [data-theme="dark"] .timetable--grid tbody tr.is-today th[scope="row"] { background: #2a2114; }
 
 [data-theme="dark"] .timetable--grid td.is-empty {
   background-image: repeating-linear-gradient(135deg, rgba(240, 234, 221, 0.05) 0 1px, transparent 1px 8px);
@@ -2330,8 +2330,7 @@ td.is-lab::before {
 [data-theme="dark"] .lightbox__close { background: rgba(32, 29, 23, 0.94); color: var(--ink); }
 [data-theme="dark"] .lightbox__img { background: #0d0c09; }
 
-[data-theme="dark"] .photo-grid__label,
-[data-theme="dark"] .photo-wall__label {
+[data-theme="dark"] .photo-grid__label, [data-theme="dark"] .photo-wall__label {
   background: rgba(32, 29, 23, 0.9);
   color: var(--ink-2);
 }
@@ -2340,23 +2339,21 @@ td.is-lab::before {
 
 [data-theme="dark"] .now-chip { background: var(--accent-soft); }
 
-[data-theme="dark"] .field input,
-[data-theme="dark"] .field textarea,
-[data-theme="dark"] .field select,
-[data-theme="dark"] .search-field { background: #1c1a14; }
+[data-theme="dark"] .field input, [data-theme="dark"] .field textarea, [data-theme="dark"] .field select, [data-theme="dark"] .search-field { background: #1c1a14; }
 
-[data-theme="dark"] .section-nav a,
-[data-theme="dark"] .file-card__cta { background: transparent; }
+[data-theme="dark"] .section-nav a, [data-theme="dark"] .file-card__cta { background: transparent; }
 
 [data-theme="dark"] .theme-toggle:hover { background: rgba(240, 234, 221, 0.08); }
 
 @media (max-width: 859px) {
-  .theme-toggle { width: 44px; height: 44px; }
+.theme-toggle { width: 44px; height: 44px; }
 }
 
+
 @media (max-width: 899px) {
-  html { scroll-padding-top: 14px; }
+html { scroll-padding-top: 14px; }
 }
+
 
 /* --- Feedback page -------------------------------------------------------- */
 .body-copy { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
@@ -2396,8 +2393,9 @@ td.is-lab::before {
 #today { scroll-margin-top: 86px; }
 
 @media (max-width: 899px) {
-  #today { scroll-margin-top: 77px; }
+#today { scroll-margin-top: 77px; }
 }
+
 
 /* ==========================================================================
    LIQUID GLASS LAYER
@@ -2463,24 +2461,7 @@ body::after {
 .bg-art__tri, .bg-art__hex, .bg-art__dots, .bg-art__wave, .bg-art__cross, .bg-art__square { display: none; }
 
 /* --- the glass recipe ---------------------------------------------------- */
-.hero-card,
-.panel,
-.inside-card,
-.file-card,
-.project-card,
-.about-card,
-.feedback-aside,
-.portfolio-cta,
-.timetable--grid,
-.student-list,
-.stub,
-.section-nav a,
-.theme-toggle,
-.nav-toggle,
-.search-field,
-.field input,
-.field select,
-.field textarea {
+.hero-card, .panel, .inside-card, .file-card, .project-card, .about-card, .feedback-aside, .portfolio-cta, .timetable--grid, .student-list, .stub, .section-nav a, .theme-toggle, .nav-toggle, .search-field, .field input, .field select, .field textarea {
   background-color: var(--liquid-fill-2);
   background-image:
     /* specular: the wet highlight that sits at the top-left of a curved pane */
@@ -2498,11 +2479,7 @@ body::after {
               box-shadow 240ms ease, border-color 240ms ease;
 }
 
-.panel:hover,
-.inside-card:hover,
-.file-card:hover,
-.project-card:hover,
-.about-card:hover {
+.panel:hover, .inside-card:hover, .file-card:hover, .project-card:hover, .about-card:hover {
   transform: translateY(-3px);
   box-shadow:
     0 34px 60px -34px rgba(120, 80, 20, 0.6),
@@ -2512,13 +2489,7 @@ body::after {
 }
 
 /* small surfaces: same liquid, tighter radius */
-.section-nav a,
-.theme-toggle,
-.nav-toggle,
-.search-field,
-.field input,
-.field select,
-.field textarea {
+.section-nav a, .theme-toggle, .nav-toggle, .search-field, .field input, .field select, .field textarea {
   border-radius: 16px;
   background-image:
     radial-gradient(120% 90% at 10% -20%, var(--liquid-spec) 0%, transparent 50%),
@@ -2584,8 +2555,7 @@ body::after {
   overflow: hidden;
 }
 
-.timetable--grid th,
-.timetable--grid td { background-color: transparent; border-color: rgba(23, 19, 14, 0.08); }
+.timetable--grid th, .timetable--grid td { background-color: transparent; border-color: rgba(23, 19, 14, 0.08); }
 
 .timetable--grid thead th { background-color: var(--liquid-tint-strong); }
 
@@ -2600,9 +2570,7 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 
 /* --- lists: these are containers inside a card, so they get no surface
    of their own -- no fill, no gradient sheen, no radius ------------------- */
-.student-list,
-.today-strip__list,
-.link-list {
+.student-list, .today-strip__list, .link-list {
   background-color: transparent;
   background-image: none;
   border-radius: 0;
@@ -2622,9 +2590,7 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
   background: var(--liquid-scroll);
   border-radius: 999px;
 }
-.student-list li,
-.link-list a,
-.today-strip__list li {
+.student-list li, .link-list a, .today-strip__list li {
   background-color: transparent;
   background-image: none;
 }
@@ -2721,14 +2687,12 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
   background-image: linear-gradient(0deg, rgba(255, 226, 186, 0.08), transparent);
 }
 
-[data-theme="dark"] .timetable--grid th,
-[data-theme="dark"] .timetable--grid td { border-color: rgba(255, 226, 186, 0.1); }
+[data-theme="dark"] .timetable--grid th, [data-theme="dark"] .timetable--grid td { border-color: rgba(255, 226, 186, 0.1); }
 [data-theme="dark"] .timetable--grid tbody tr.is-today td { background-color: rgba(255, 153, 51, 0.18); }
 [data-theme="dark"] .timetable--grid tbody tr.is-today th[scope="row"] { background-color: rgba(255, 153, 51, 0.26); }
 [data-theme="dark"] td.is-lab { background-color: rgba(255, 226, 186, 0.05); }
 
-[data-theme="dark"] .photo-grid__label,
-[data-theme="dark"] .photo-wall__label { background: rgba(30, 26, 20, 0.9); color: var(--ink); }
+[data-theme="dark"] .photo-grid__label, [data-theme="dark"] .photo-wall__label { background: rgba(30, 26, 20, 0.9); color: var(--ink); }
 
 [data-theme="dark"] .btn--accent { color: #241203; }
 
@@ -2760,7 +2724,7 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 .section-nav { margin-bottom: 28px; }
 
 @media (max-width: 899px) {
-  .section { padding-block: 54px; }
+.section { padding-block: 54px; }
   .section--plain { padding-block: 44px; }
   .section__head { margin-bottom: 24px; }
   .page-head { padding: 38px 0 28px; }
@@ -2773,6 +2737,7 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
   .footer-top { gap: 24px; padding-bottom: 24px; }
 }
 
+
 /* --- motion: smooth and cheap ------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   body::after { animation: none; }
@@ -2782,8 +2747,7 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 
 
 /* the roster inside the students block stays transparent too */
-#students .student-list,
-#students .student-list li {
+#students .student-list, #students .student-list li {
   background-color: transparent;
   background-image: none;
 }
@@ -2791,39 +2755,25 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 /* --- inner structures paint nothing -------------------------------------
    Any list, legend or table that lives inside a card is transparent all the
    way up, so the card (or the page wash) is the only surface you see. */
-.legend,
-.timetable--grid,
-.student-list,
-.today-strip__list,
-.link-list {
+.legend, .timetable--grid, .student-list, .today-strip__list, .link-list {
   background-color: transparent;
   background-image: none;
   border-radius: 0;
   box-shadow: none;
 }
 
-.legend > div,
-.timetable--grid thead th,
-.timetable--grid tbody th {
+.legend > div, .timetable--grid thead th, .timetable--grid tbody th {
   background-color: transparent;
   background-image: none;
 }
 
 /* the timetable keeps only its rule lines, which is how it reads as a grid */
-.timetable--grid th,
-.timetable--grid td { border-color: var(--liquid-edge); }
+.timetable--grid th, .timetable--grid td { border-color: var(--liquid-edge); }
 
 /* --- chips that must stay legible on the dark glass ---------------------
    Light fill, near-black type: these carry information, so they read as
    labels rather than as decoration. */
-.now-chip,
-[data-theme="dark"] .now-chip,
-.panel__note,
-[data-theme="dark"] .panel__note,
-.file-card__icon,
-[data-theme="dark"] .file-card__icon,
-td.is-lab::before,
-[data-theme="dark"] td.is-lab::before {
+.now-chip, [data-theme="dark"] .now-chip, .panel__note, [data-theme="dark"] .panel__note, .file-card__icon, [data-theme="dark"] .file-card__icon, td.is-lab::before, [data-theme="dark"] td.is-lab::before {
   background-color: rgba(255, 255, 255, 0.93);
   background-image: none;
   color: #14110c;
@@ -2871,7 +2821,7 @@ td.is-lab::before { font-weight: 600; }
 .to-top:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 899px) {
-  .to-top {
+.to-top {
     right: 16px;
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     width: 44px;
@@ -2879,17 +2829,17 @@ td.is-lab::before { font-weight: 600; }
   }
 }
 
+
 @media (prefers-reduced-motion: reduce) {
-  .to-top { transition: none; }
+.to-top { transition: none; }
 }
+
 
 /* the hidden attribute must win over any display rule a component sets */
 [hidden] { display: none !important; }
 
 /* --- no blur anywhere: this is what keeps scrolling smooth --------------- */
-.bottom-nav,
-.lightbox::backdrop,
-.lightbox__close {
+.bottom-nav, .lightbox::backdrop, .lightbox__close {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -2902,16 +2852,13 @@ td.is-lab::before { font-weight: 600; }
       footer. Nothing else about the palette changes.
    ========================================================================== */
 
-.stat__num,
-.clock {
+.stat__num, .clock {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
 
-.stat__label,
-.clock__zone,
-.clock__date {
+.stat__label, .clock__zone, .clock__date {
   font-family: var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2921,8 +2868,7 @@ td.is-lab::before { font-weight: 600; }
 .site-header { border-bottom: 0; }
 .site-footer { border-top: 0; }
 
-.site-header::after,
-.site-footer::before {
+.site-header::after, .site-footer::before {
   content: "";
   position: absolute;
   left: 0;
@@ -2959,8 +2905,7 @@ td.is-lab::before { font-weight: 600; }
    ========================================================================== */
 
 /* --- the hairline becomes a neon sweep, cycling through the flag -------- */
-.site-header::after,
-.site-footer::before {
+.site-header::after, .site-footer::before {
   /* hues only: no black, no white, and the ends match so the loop is seamless */
   background: linear-gradient(90deg,
     rgb(255, 85, 0) 0%,
@@ -2989,8 +2934,7 @@ td.is-lab::before { font-weight: 600; }
   to   { background-position: 300% 50%; }
 }
 
-[data-theme="dark"] .site-header::after,
-[data-theme="dark"] .site-footer::before {
+[data-theme="dark"] .site-header::after, [data-theme="dark"] .site-footer::before {
   box-shadow:
     0 0 8px rgba(255, 153, 51, 0.85),
     0 0 18px rgba(19, 136, 8, 0.65),
@@ -2998,9 +2942,9 @@ td.is-lab::before { font-weight: 600; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-header::after,
-  .site-footer::before { animation: none; }
+.site-header::after, .site-footer::before { animation: none; }
 }
+
 
 /* --- the background art is computer science ---------------------------- */
 .bg-art .art-code {
@@ -3024,97 +2968,40 @@ td.is-lab::before { font-weight: 600; }
   will-change: auto;
 }
 
-.art-demorgan  { top: -8%; left: 3%; width: 440px; height: 96px; }
-.art-main      { top: 17%; left: 44%; width: 520px; height: 94px; }
-.art-tree      { top: 16%; left: -3%; width: 260px; height: 260px; }
-.art-bigo      { top: 29%; left: 8%; width: 240px; height: 80px; }
-.art-list      { top: 40%; left: 54%; width: 340px; height: 128px; }
-.art-truth     { top: 51%; left: 1%; width: 250px; height: 164px; }
-.art-binary    { top: 62%; left: 29%; width: 380px; height: 90px; }
-.art-stack     { top: 71%; left: 79%; width: 220px; height: 244px; }
-.art-recur     { top: 81%; left: 9%; width: 330px; height: 92px; }
-.art-while     { top: 90%; left: 45%; width: 330px; height: 92px; }
-.art-sql       { top: 13%; left: 61%; width: 460px; height: 92px; }
-.art-gates     { top: 25%; left: 85%; width: 300px; height: 140px; }
-.art-git       { top: 45%; left: 69%; width: 400px; height: 92px; }
-.art-search    { top: 57%; left: 11%; width: 320px; height: 120px; }
-.art-exp       { top: 72%; left: 57%; width: 220px; height: 84px; }
-.art-graph     { top: 33%; left: 91%; width: 280px; height: 254px; }
-.art-guard     { top: 92%; left: 65%; width: 320px; height: 94px; }
-.art-flow      { top: 97%; left: 19%; width: 360px; height: 114px; }
+.art-demorgan { top: -8%; left: 3%; width: 440px; height: 96px; }
+.art-main { top: 17%; left: 44%; width: 520px; height: 94px; }
+.art-tree { top: 16%; left: -3%; width: 260px; height: 260px; }
+.art-bigo { top: 29%; left: 8%; width: 240px; height: 80px; }
+.art-list { top: 40%; left: 54%; width: 340px; height: 128px; }
+.art-truth { top: 51%; left: 1%; width: 250px; height: 164px; }
+.art-binary { top: 62%; left: 29%; width: 380px; height: 90px; }
+.art-stack { top: 71%; left: 79%; width: 220px; height: 244px; }
+.art-recur { top: 81%; left: 9%; width: 330px; height: 92px; }
+.art-while { top: 90%; left: 45%; width: 330px; height: 92px; }
+.art-sql { top: 13%; left: 61%; width: 460px; height: 92px; }
+.art-gates { top: 25%; left: 85%; width: 300px; height: 140px; }
+.art-git { top: 45%; left: 69%; width: 400px; height: 92px; }
+.art-search { top: 57%; left: 11%; width: 320px; height: 120px; }
+.art-exp { top: 72%; left: 57%; width: 220px; height: 84px; }
+.art-graph { top: 33%; left: 91%; width: 280px; height: 254px; }
+.art-guard { top: 92%; left: 65%; width: 320px; height: 94px; }
+.art-flow { top: 97%; left: 19%; width: 360px; height: 114px; }
 
 @media (max-width: 899px) {
-  .bg-art__shape.art-text { opacity: 0.1; }
-  .art-truth, .art-stack, .art-recur, .art-gates, .art-graph,
-  .art-search, .art-flow, .art-sql, .art-git { display: none; }
+.bg-art__shape.art-text { opacity: 0.1; }
+  .art-truth, .art-stack, .art-recur, .art-gates, .art-graph, .art-search, .art-flow, .art-sql, .art-git { display: none; }
   /* nine motifs, fixed, at half the desktop size */
-  .art-demorgan  { top: -3%; left: 2%; width: 220px; height: 48px; }
-  .art-main      { top: 20%; left: 22%; width: 260px; height: 47px; }
-  .art-tree      { top: 24%; left: -6%; width: 130px; height: 130px; }
-  .art-bigo      { top: 38%; left: 58%; width: 120px; height: 40px; }
-  .art-list      { top: 50%; left: 6%; width: 170px; height: 64px; }
-  .art-binary    { top: 62%; left: 34%; width: 190px; height: 45px; }
-  .art-while     { top: 74%; left: 8%; width: 165px; height: 46px; }
-  .art-exp       { top: 85%; left: 52%; width: 110px; height: 42px; }
-  .art-guard     { top: 94%; left: 16%; width: 160px; height: 47px; }
+  .art-demorgan { top: -3%; left: 2%; width: 220px; height: 48px; }
+  .art-main { top: 20%; left: 22%; width: 260px; height: 47px; }
+  .art-tree { top: 24%; left: -6%; width: 130px; height: 130px; }
+  .art-bigo { top: 38%; left: 58%; width: 120px; height: 40px; }
+  .art-list { top: 50%; left: 6%; width: 170px; height: 64px; }
+  .art-binary { top: 62%; left: 34%; width: 190px; height: 45px; }
+  .art-while { top: 74%; left: 8%; width: 165px; height: 46px; }
+  .art-exp { top: 85%; left: 52%; width: 110px; height: 42px; }
+  .art-guard { top: 94%; left: 16%; width: 160px; height: 47px; }
 }
 
-/* ==========================================================================
-   ATTENDANCE TRACKER
-   ========================================================================== */
-
-/* --- the fixed button, bottom left ------------------------------------- */
-/* one lane holds both buttons, so they always line up */
-.fab-lane {
-  position: fixed;
-  left: 20px;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  z-index: 45;
-  display: grid;
-  gap: 12px;
-  justify-items: center;
-}
-
-.fab-attendance,
-.fab-chat {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: var(--paper-2);
-  color: var(--ink);
-  box-shadow: 0 10px 22px -14px rgba(20, 18, 16, 0.5);
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
-}
-
-.fab-attendance:hover,
-.fab-chat:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-
-.fab-attendance.is-current,
-.fab-chat.is-current {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #2c1200;
-}
-
-@media (max-width: 899px) {
-  .fab-lane {
-    left: 16px;
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .fab-attendance,
-  .fab-chat {
-    width: 44px;
-    height: 44px;
-  }
-}
 
 /* --- month controls ---------------------------------------------------- */
 .att-controls {
@@ -3262,14 +3149,7 @@ td.is-lab::before { font-weight: 600; }
   color: var(--muted);
 }
 
-/* --- the tracker wears the same glass as the floating buttons ---------- */
-.fab-attendance,
-.fab-chat,
-.att-nav,
-.att-batch-btn,
-.att-card,
-.att-cal__day,
-.att-chip {
+.att-nav, .att-batch-btn, .att-card, .att-cal__day, .att-chip {
   background-color: var(--liquid-fill-2);
   background-image:
     radial-gradient(120% 90% at 30% -10%, var(--liquid-spec) 0%, transparent 55%),
@@ -3279,9 +3159,6 @@ td.is-lab::before { font-weight: 600; }
     0 12px 24px -14px rgba(20, 18, 16, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
-
-.fab-attendance,
-.fab-chat { border-radius: 50%; }
 .att-nav { border-radius: 999px; }
 .att-batch-btn {
   margin-left: auto;
@@ -3305,13 +3182,6 @@ td.is-lab::before { font-weight: 600; }
   font-size: 12.5px;
   color: var(--accent-ink);
   letter-spacing: 0.02em;
-}
-
-.fab-attendance.is-current,
-.fab-chat.is-current {
-  background-image: linear-gradient(160deg, #ffb066, var(--accent));
-  border-color: rgba(255, 255, 255, 0.5);
-  color: #2c1200;
 }
 
 .att-batch button.is-on {
@@ -3517,27 +3387,6 @@ td.is-lab::before { font-weight: 600; }
   background-image: linear-gradient(160deg, rgba(255, 176, 102, 0.28), rgba(255, 153, 51, 0.16));
   color: #ffd7a8;
 }
-/* --- the floating calendar button carries a dark edge in the light theme -- */
-[data-theme="light"] .fab-attendance,
-[data-theme="light"] .fab-chat {
-  border: 1.5px solid rgba(20, 18, 16, 0.55);
-  box-shadow:
-    0 10px 22px -14px rgba(20, 18, 16, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
-}
-
-[data-theme="light"] .fab-attendance:hover,
-[data-theme="light"] .fab-chat:hover {
-  border-color: var(--ink);
-  box-shadow:
-    0 14px 26px -14px rgba(20, 18, 16, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-[data-theme="light"] .fab-attendance.is-current,
-[data-theme="light"] .fab-chat.is-current {
-  border-color: var(--ink);
-}
 /* --- the theme toggle matches the floating buttons in light ------------- */
 [data-theme="light"] .theme-toggle {
   border: 1.5px solid rgba(20, 18, 16, 0.55);
@@ -3559,8 +3408,7 @@ td.is-lab::before { font-weight: 600; }
 
 .att-modal { color: var(--ink); }
 /* --- exam datesheet ---------------------------------------------------- */
-.exam-table td:first-child,
-.exam-table th:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.exam-table td:first-child, .exam-table th:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .exam-table tbody tr.is-next td {
   background-color: rgba(255, 153, 51, 0.16);
@@ -3578,25 +3426,22 @@ td.is-lab::before { font-weight: 600; }
   table-layout: auto;
 }
 
-.exam-table th:first-child,
-.exam-table td:first-child { width: 132px; }
+.exam-table th:first-child, .exam-table td:first-child { width: 132px; }
 
 /* the paper column takes exactly the width of the longest title */
 /* no width here: a percentage on a cell would make the table fill its
    container. nowrap alone gives the column exactly its content width. */
-.exam-table th:nth-child(2),
-.exam-table td:nth-child(2) { white-space: nowrap; }
+.exam-table th:nth-child(2), .exam-table td:nth-child(2) { white-space: nowrap; }
 
 @media (max-width: 700px) {
-  .exam-table { display: table; width: 100%; }
+.exam-table { display: table; width: 100%; }
 
-  .exam-table th:first-child,
-  .exam-table td:first-child { width: 104px; }
+  .exam-table th:first-child, .exam-table td:first-child { width: 104px; }
 
   /* a phone has no room for one long line, so let it wrap there */
-  .exam-table th:nth-child(2),
-  .exam-table td:nth-child(2) { width: auto; white-space: normal; }
+  .exam-table th:nth-child(2), .exam-table td:nth-child(2) { width: auto; white-space: normal; }
 }
+
 
 /* the time reads like the DATESHEET label, not like a tag */
 .exam-time {
@@ -3664,8 +3509,7 @@ td.is-lab::before { font-weight: 600; }
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
-.lightbox__close:hover,
-.lightbox__close:focus-visible {
+.lightbox__close:hover, .lightbox__close:focus-visible {
   background: rgba(255, 255, 255, 0.18);
   border-color: #fff;
 }
@@ -3793,17 +3637,13 @@ td.is-lab::before { font-weight: 600; }
 .chat-shell { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 
 @media (max-width: 859px) {
-  .chat-composer { bottom: calc(63px + env(safe-area-inset-bottom, 0px)); }
+.chat-composer { bottom: calc(63px + env(safe-area-inset-bottom, 0px)); }
   .chat-shell { padding-bottom: calc(76px + 63px + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* the floating shortcuts would sit on top of the composer here */
-.chat-page .fab-attendance,
-.chat-page .fab-chat { display: none; }
 
 /* .wrap is positioned with z-index 1, which traps the fixed composer inside
-   its stacking context — and the footer, also at 1 but later in the document,
-   then paints over the bar. Lifting the wrapper on this page puts the
+   its stacking context — and the footer, also at 1 but later in the document, then paints over the bar. Lifting the wrapper on this page puts the
    composer back on top. */
 .chat-page .wrap { z-index: 2; }
 
@@ -3811,25 +3651,6 @@ td.is-lab::before { font-weight: 600; }
 .chat-page .section { padding: 10px 0 8px; }
 
 .chat-page .chat-log-panel { margin-top: 0; }
-
-/* solid fill: the glass made them look different from one another depending
-   on what was behind them */
-.fab-attendance,
-.fab-chat {
-  background: var(--paper-2);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-[data-theme="dark"] .fab-attendance,
-[data-theme="dark"] .fab-chat {
-  background: #221d17;
-}
-
-.fab-attendance.is-current,
-.fab-chat.is-current {
-  background: var(--accent);
-}
 
 /* --- no dead space under the footer on a phone ----------------------- */
 @media (max-width: 859px) {
@@ -3935,8 +3756,7 @@ td.is-lab::before { font-weight: 600; }
   transition: opacity 140ms ease, background 140ms ease;
 }
 
-.msg:hover .msg__more,
-.msg__more:focus-visible {
+.msg:hover .msg__more, .msg__more:focus-visible {
   opacity: 1;
 }
 
@@ -3945,8 +3765,9 @@ td.is-lab::before { font-weight: 600; }
 [data-theme="dark"] .msg__more:hover { background: rgba(255, 255, 255, 0.08); }
 
 @media (hover: none) {
-  .msg__more { opacity: 1; }
+.msg__more { opacity: 1; }
 }
+
 
 /* --- pinned banner, fixed under the header --------------------------- */
 .chat-pin {
@@ -4038,7 +3859,7 @@ td.is-lab::before { font-weight: 600; }
 }
 
 @media (max-width: 859px) {
-  .chat-pin {
+.chat-pin {
     top: 82px;
     left: 12px;
     right: 12px;
@@ -4046,6 +3867,7 @@ td.is-lab::before { font-weight: 600; }
     transform: none;
   }
 }
+
 
 /* --- the action menu --------------------------------------------------- */
 .msg-menu {
@@ -4106,16 +3928,16 @@ td.is-lab::before { font-weight: 600; }
 .chat-signout:not([hidden]) ~ .header-att { margin-left: 0; }
 
 @media (max-width: 859px) {
-  .chat-signout {
+.chat-signout {
     margin-right: 8px;
     padding: 0 10px;
     font-size: 12px;
   }
 }
 
+
 /* --- the chat page scrolls as one page ------------------------------- */
-.chat-page,
-.chat-page body {
+.chat-page, .chat-page body {
   overscroll-behavior-y: contain;
 }
 
@@ -4125,10 +3947,11 @@ td.is-lab::before { font-weight: 600; }
 }
 
 @media (min-width: 860px) {
-  .chat-page .chat-shell {
+.chat-page .chat-shell {
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }
+
 
 /* --- attendance, in the header beside the theme button ---------------- */
 .header-att {
@@ -4159,16 +3982,16 @@ td.is-lab::before { font-weight: 600; }
 }
 
 @media (max-width: 859px) {
-  .header-att {
+.header-att {
     width: 40px;
     height: 40px;
     margin-right: 6px;
   }
 }
 
+
 /* --- the sign-in block gets air around it ----------------------------- */
-.chat-page [data-auth-panel],
-.chat-page [data-claim-panel] {
+.chat-page [data-auth-panel], .chat-page [data-claim-panel] {
   margin-top: 22px;
 }
 
@@ -4189,11 +4012,11 @@ td.is-lab::before { font-weight: 600; }
 .chat-page .chat-art + .auth-google { margin-top: 0; }
 
 @media (max-width: 620px) {
-  .chat-page [data-auth-panel],
-  .chat-page [data-claim-panel] { margin-top: 16px; }
+.chat-page [data-auth-panel], .chat-page [data-claim-panel] { margin-top: 16px; }
 
   .chat-art { width: min(190px, 58%); margin-bottom: 16px; }
 }
+
 
 /* --- the separator between Privacy and Terms in the footer ------------ */
 .foot-sep {
