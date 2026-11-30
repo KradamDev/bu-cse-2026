@@ -4165,3 +4165,32 @@ td.is-lab::before { font-weight: 600; }
     margin-right: 6px;
   }
 }
+
+/* --- the sign-in block gets air around it ----------------------------- */
+.chat-page [data-auth-panel],
+.chat-page [data-claim-panel] {
+  margin-top: 22px;
+}
+
+.chat-art {
+  display: block;
+  width: min(230px, 64%);
+  height: auto;
+  margin: 2px auto 20px;
+}
+
+[data-theme="dark"] .chat-art {
+  /* the illustration is drawn for paper; a shade less contrast keeps it
+     from glaring against the dark surface */
+  opacity: 0.94;
+}
+
+/* the picture already separates the note from the button */
+.chat-page .chat-art + .auth-google { margin-top: 0; }
+
+@media (max-width: 620px) {
+  .chat-page [data-auth-panel],
+  .chat-page [data-claim-panel] { margin-top: 16px; }
+
+  .chat-art { width: min(190px, 58%); margin-bottom: 16px; }
+}
