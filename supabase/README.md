@@ -28,6 +28,8 @@ In **Table Editor** you should see three tables:
 | `invite_codes` | the code that admits a classmate | 1 |
 | `profiles` | one row per classmate: name, batch, role | 0 |
 | `messages` | the chat, text only | 0 |
+| `pins` | one private pin per classmate | 0 |
+| `reports` | flagged messages, read by you and admins | 0 |
 
 Empty `profiles` and `messages` is success at this stage.
 

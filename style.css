@@ -4189,3 +4189,238 @@ td.is-lab::before { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .bg-art__shape { animation: none; }
 }
+
+/* ==========================================================================
+   CHAT: search, replies, edit, typing, presence
+   ========================================================================== */
+.chat-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.chat-search {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--muted);
+}
+
+.chat-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.chat-search input::placeholder { color: var(--muted); }
+
+.chat-online {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+/* --- typing line ------------------------------------------------------- */
+.chat-typing {
+  margin: 0 0 6px;
+  padding-left: 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* --- load earlier ------------------------------------------------------ */
+.chat-earlier {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chat-earlier:hover { border-color: var(--accent); background: var(--accent-soft); }
+.chat-earlier[hidden] { display: none; }
+
+/* --- quoted reply ------------------------------------------------------ */
+.msg__quote {
+  display: grid;
+  gap: 1px;
+  margin-bottom: 5px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(180, 83, 9, 0.08);
+}
+
+[data-theme="dark"] .msg__quote { background: rgba(255, 153, 51, 0.12); }
+
+.msg__quote-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.msg__quote-body {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --- meta odds and ends ------------------------------------------------ */
+.msg__edited {
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+.msg__seen {
+  color: var(--accent-ink);
+  letter-spacing: 0.02em;
+}
+
+.mention {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(255, 153, 51, 0.22);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .mention {
+  background: rgba(255, 153, 51, 0.2);
+  color: #ffc48a;
+}
+
+/* --- the strip above the composer ------------------------------------- */
+.chat-strip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.chat-strip[hidden] { display: none; }
+
+.chat-strip__bar {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.chat-strip__body { flex: 1 1 auto; min-width: 0; }
+
+.chat-strip__label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.chat-strip__text {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-strip__x {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.chat-strip__x:hover { background: rgba(20, 18, 16, 0.06); color: var(--ink); }
+
+/* the composer holds two rows now */
+.chat-compose-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.chat-composer textarea { flex: 1 1 auto; }
+
+/* --- profile panel ----------------------------------------------------- */
+.chat-settings .panel__head { align-items: center; }
+
+/* --- unread badge on the nav item -------------------------------------- */
+.nav-badge {
+  position: absolute;
+  top: -2px;
+  right: 8px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #c2410c;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1;
+}
+
+.bottom-nav__cta { position: relative; }
+
+/* --- where the new messages start -------------------------------------- */
+.chat-new {
+  display: grid;
+  place-items: center;
+  margin: 14px 0 10px;
+}
+
+.chat-new span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #2c1200;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}

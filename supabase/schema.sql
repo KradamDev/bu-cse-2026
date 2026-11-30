@@ -288,6 +288,53 @@ alter table public.pins enable row level security;
 
 
 -- --------------------------------------------------------------------------
+-- 5d. Editing, replies and reports
+-- An edit may only touch the body and the edited stamp, and only on your own
+-- message — the column grant below is what enforces that, not the page.
+-- --------------------------------------------------------------------------
+alter table public.messages add column if not exists edited_at timestamptz;
+alter table public.messages add column if not exists reply_to bigint
+  references public.messages (id) on delete set null;
+
+create index if not exists messages_reply_idx on public.messages (reply_to);
+
+grant update (body, edited_at) on public.messages to authenticated;
+
+drop policy if exists messages_edit on public.messages;
+create policy messages_edit on public.messages
+  for update to authenticated
+  using (sender_id = auth.uid())
+  with check (sender_id = auth.uid() and public.is_member());
+
+-- a report is one row per person per message, read by its author or an admin
+create table if not exists public.reports (
+  id          bigint generated always as identity primary key,
+  message_id  bigint not null references public.messages (id) on delete cascade,
+  reporter_id uuid not null references public.profiles (id) on delete cascade,
+  reason      text not null default '' check (char_length(reason) <= 500),
+  created_at  timestamptz not null default now(),
+  unique (message_id, reporter_id)
+);
+
+create index if not exists reports_message_idx on public.reports (message_id);
+
+alter table public.reports enable row level security;
+
+drop policy if exists reports_insert on public.reports;
+create policy reports_insert on public.reports
+  for insert to authenticated
+  with check (reporter_id = auth.uid() and public.is_member());
+
+drop policy if exists reports_read on public.reports;
+create policy reports_read on public.reports
+  for select to authenticated
+  using (reporter_id = auth.uid() or public.is_admin());
+
+-- when you last had the chat open: this is what "seen by" counts
+alter table public.profiles add column if not exists last_read_at timestamptz;
+
+
+-- --------------------------------------------------------------------------
 -- 6. Rules
 -- --------------------------------------------------------------------------
 drop policy if exists profiles_read on public.profiles;
@@ -380,11 +427,22 @@ select m.id,
        m.sender_id,
        m.body,
        m.created_at,
-       p.display_name
+       m.edited_at,
+       m.reply_to,
+       p.display_name,
+       parent.body        as reply_body,
+       parent.display_name as reply_name
 from public.messages m
-join public.profiles p on p.id = m.sender_id;
+join public.profiles p on p.id = m.sender_id
+left join public.messages pm on pm.id = m.reply_to
+left join public.profiles parent on parent.id = pm.sender_id;
 
 grant select, insert, delete on public.pins to authenticated;
+
+grant select, insert on public.reports to authenticated;
+
+-- a classmate may move their own read marker
+grant update (last_read_at) on public.profiles to authenticated;
 
 grant select on public.messages_with_author to authenticated;
 
