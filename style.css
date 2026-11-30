@@ -4073,6 +4073,41 @@ td.is-lab::before { font-weight: 600; }
 /* the raised button already reads as current; drop the pill behind it */
 .bottom-nav a.bottom-nav__cta[aria-current="page"] {
   background: transparent;
+  /* on the chat page the whole item wears a saffron neon outline, so it reads
+     as "you are here" rather than "tap this" */
+  border-radius: 20%;
+  /* grow the box upward so the raised circle sits inside the frame */
+  padding-top: 15px;
+  margin-top: -12px;
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 0 12px rgba(255, 153, 51, 0.5),
+    0 0 24px rgba(255, 153, 51, 0.22);
+  animation: cta-neon 3.4s ease-in-out infinite;
+}
+
+@keyframes cta-neon {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1.5px var(--accent),
+      0 0 10px rgba(255, 153, 51, 0.42),
+      0 0 20px rgba(255, 153, 51, 0.16);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1.5px var(--accent),
+      0 0 16px rgba(255, 153, 51, 0.68),
+      0 0 30px rgba(255, 153, 51, 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav a.bottom-nav__cta[aria-current="page"] {
+    animation: none;
+    box-shadow:
+      0 0 0 1.5px var(--accent),
+      0 0 14px rgba(255, 153, 51, 0.55);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
