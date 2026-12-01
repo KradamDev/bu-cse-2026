@@ -4055,7 +4055,7 @@ td.is-lab::before { font-weight: 600; }
   font-weight: 600;
 }
 
-.bottom-nav a.bottom-nav__cta svg {
+.bottom-nav a.bottom-nav__cta > svg {
   width: 34px;
   height: 34px;
   padding: 7px;
@@ -4073,7 +4073,7 @@ td.is-lab::before { font-weight: 600; }
   transform: scale(0.94);
 }
 
-[data-theme="dark"] .bottom-nav a.bottom-nav__cta svg {
+[data-theme="dark"] .bottom-nav a.bottom-nav__cta > svg {
   background: var(--accent);
   color: #2c1200;
   box-shadow: 0 8px 18px -6px rgba(255, 138, 31, 0.55),
@@ -4121,7 +4121,7 @@ td.is-lab::before { font-weight: 600; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-nav a.bottom-nav__cta svg { transition: none; }
+  .bottom-nav a.bottom-nav__cta > svg { transition: none; }
 }
 
 /* --- one motif at a time catches the light ---------------------------- */
@@ -4738,4 +4738,77 @@ td.is-lab::before { font-weight: 600; }
 
 @media (max-width: 620px) {
   .hero-cta { --cta-size: 15.5px; }
+}
+
+/* ==========================================================================
+   CHAT BUTTON IN THE BAR
+   From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/nervous-gecko-43
+   Adapted: sized to sit inside the bottom bar, tooltip centred over it, and
+   the gradient holds still for anyone who asks for reduced motion.
+   ========================================================================== */
+.chat-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -9px;
+  border-radius: 50%;
+  background-color: #FFE53B;
+  background-image: linear-gradient(147deg, #FFE53B, #FF2525, #FFE53B);
+  background-size: 300%;
+  background-position: left;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.164);
+  transition: background-position 1s ease;
+}
+
+.chat-btn svg {
+  width: 1.55em;
+  height: 1.55em;
+  padding-top: 2px;
+  color: #fff;
+  fill: currentColor;
+}
+
+.chat-btn__tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border-radius: 5px;
+  background-color: rgb(255, 180, 82);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+/* only a pointer can hover, so the tip never sticks on a phone */
+@media (hover: hover) {
+  .bottom-nav__cta:hover .chat-btn {
+    background-position: right;
+  }
+
+  .bottom-nav__cta:hover .chat-btn__tip {
+    opacity: 1;
+  }
+}
+
+.bottom-nav__cta:active .chat-btn {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-btn,
+  .chat-btn__tip { transition: none; }
+}
+
+@media (max-width: 480px) {
+  .chat-btn { width: 40px; height: 40px; }
 }
