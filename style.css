@@ -4204,10 +4204,18 @@ td.is-lab::before { font-weight: 600; }
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
+  min-width: 0;
 }
+
+.chat-tools > .btn { flex: 0 0 auto; }
+.chat-online { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .chat-search {
   flex: 1 1 auto;
+  /* without this the search box refuses to shrink below its intrinsic width
+     and shoves the Profile button off the right edge, which is what made the
+     page wider than the screen and invited the browser to zoom out */
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
