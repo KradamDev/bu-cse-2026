@@ -430,7 +430,7 @@ select m.id,
        m.edited_at,
        m.reply_to,
        p.display_name,
-       parent.body        as reply_body,
+       pm.body             as reply_body,
        parent.display_name as reply_name
 from public.messages m
 join public.profiles p on p.id = m.sender_id
