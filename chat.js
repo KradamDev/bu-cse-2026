@@ -33,10 +33,6 @@
     auth: q("[data-auth-panel]"),
     claim: q("[data-claim-panel]"),
     chat: q("[data-chat-panel]"),
-    settings: q("[data-settings-panel]"),
-    profileForm: q("[data-form='profile']"),
-    settingsBtn: q("[data-settings]"),
-    settingsClose: q("[data-settings-close]"),
     claimForm: q("[data-form='claim']"),
     claimName: q("[data-claim-name]"),
     googleBtns: document.querySelectorAll("[data-google]"),
@@ -57,7 +53,8 @@
     strip: q("[data-strip]"),
     stripLabel: q("[data-strip-label]"),
     stripText: q("[data-strip-text]"),
-    stripCancel: q("[data-strip-cancel]")
+    stripCancel: q("[data-strip-cancel]"),
+    jump: q("[data-jump]")
   };
 
   var menuState = { id: null, mine: false, pinned: false, confirming: false };
@@ -72,7 +69,7 @@
   }
 
   function show(node) {
-    [el.auth, el.claim, el.chat, el.settings].forEach(function (n) {
+    [el.auth, el.claim, el.chat].forEach(function (n) {
       if (n) n.hidden = n !== node;
     });
   }
@@ -165,10 +162,6 @@
         }
 
         if (el.signOut) el.signOut.hidden = false;
-        if (el.profileForm) {
-          el.profileForm.elements.display_name.value = state.profile.display_name;
-          el.profileForm.elements.batch.value = state.profile.batch || "B1";
-        }
         show(el.chat);
         markRead();
         loadPeople();
@@ -233,45 +226,6 @@
   if (el.signOut) {
     el.signOut.addEventListener("click", function () {
       db.auth.signOut().then(function () { boot(null); });
-    });
-  }
-
-  /* --- profile ----------------------------------------------------------- */
-  if (el.settingsBtn) {
-    el.settingsBtn.addEventListener("click", function () {
-      show(el.settings);
-      if (el.profileForm) {
-        el.profileForm.elements.display_name.value = state.profile.display_name;
-        el.profileForm.elements.batch.value = state.profile.batch || "B1";
-      }
-    });
-  }
-
-  if (el.settingsClose) {
-    el.settingsClose.addEventListener("click", function () { show(el.chat); });
-  }
-
-  if (el.profileForm) {
-    el.profileForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var f = el.profileForm;
-      var btn = f.querySelector("button[type=submit]");
-      var name = f.elements.display_name.value.trim();
-      if (name.length < 2) return error("Use at least two characters for your name.");
-      busy(btn, true);
-      error("");
-      db.from("profiles")
-        .update({ display_name: name, batch: f.elements.batch.value })
-        .eq("id", state.session.user.id)
-        .then(function (res) {
-          busy(btn, false);
-          if (res.error) return error(res.error.message);
-          state.profile.display_name = name;
-          state.profile.batch = f.elements.batch.value;
-          loadPeople();
-          loadMessages(true);
-          show(el.chat);
-        });
     });
   }
 
@@ -431,10 +385,28 @@
 
     if (!keepScroll || nearBottom) scrollToEnd();
     state.firstRender = false;
+    syncJump();
   }
 
   function scrollToEnd() {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "auto" });
+  }
+
+  /* the arrow appears once you have scrolled up out of the newest messages */
+  function syncJump() {
+    if (!el.jump) return;
+    var fromBottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+    el.jump.hidden = fromBottom < 220;
+  }
+
+  window.addEventListener("scroll", syncJump, { passive: true });
+  window.addEventListener("resize", syncJump);
+
+  if (el.jump) {
+    el.jump.addEventListener("click", function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+    });
   }
 
   /* --- pinning ------------------------------------------------------------ */
@@ -873,8 +845,8 @@
         var all = state.channel.presenceState();
         state.online = Object.keys(all).length;
         if (el.online) {
-          el.online.hidden = state.online < 2;
-          el.online.textContent = state.online + " online";
+          el.online.hidden = state.online < 1;
+          el.online.textContent = state.online + (state.online === 1 ? " online" : " online");
         }
       })
       .subscribe(function (status) {

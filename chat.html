@@ -171,8 +171,14 @@
             <input type="search" data-search placeholder="Search messages" aria-label="Search messages">
           </label>
           <span class="chat-online" data-online hidden></span>
-          <button class="btn btn--ghost btn--sm" type="button" data-settings>Profile</button>
         </div>
+
+        <button class="chat-jump" type="button" data-jump hidden aria-label="Jump to the latest messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"/><path d="m5 12 7 7 7-7"/>
+          </svg>
+        </button>
 
         <div class="chat-pin" data-pin hidden>
           <button class="chat-pin__jump" type="button" data-pin-jump aria-label="Go to the pinned message">
@@ -221,33 +227,6 @@
             <button class="btn btn--accent btn--sm chat-composer__send" type="button" data-send>Send</button>
           </div>
         </div>
-      </div>
-
-      <!-- profile --------------------------------------------------------- -->
-      <div class="panel reveal chat-settings" data-settings-panel hidden>
-        <div class="panel__head">
-          <h3>Your profile</h3>
-          <button class="chat-pin__close" type="button" data-settings-close aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-        </div>
-        <p class="chat-error" data-error hidden></p>
-        <form class="auth-form" data-form="profile">
-          <div class="field">
-            <label for="pf-name">Display name</label>
-            <input id="pf-name" name="display_name" type="text" maxlength="40" required>
-          </div>
-          <div class="field">
-            <label for="pf-batch">Lab batch</label>
-            <select id="pf-batch" name="batch">
-              <option value="B1">B1</option>
-              <option value="B2">B2</option>
-            </select>
-          </div>
-          <button class="btn btn--accent" type="submit">Save</button>
-        </form>
-        <p class="panel__foot">Your name appears beside every message you send.</p>
       </div>
 
     </section>

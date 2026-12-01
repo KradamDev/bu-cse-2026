@@ -3705,7 +3705,8 @@ td.is-lab::before { font-weight: 600; }
 
 .msg__bubble {
   position: relative;
-  max-width: min(80%, 560px);
+  /* a share of the thread rather than a pixel cap, and a little wider */
+  max-width: 88%;
   padding: 7px 11px 5px;
   border: 1px solid var(--line);
   border-radius: 12px 12px 12px 4px;
@@ -4208,7 +4209,8 @@ td.is-lab::before { font-weight: 600; }
 }
 
 .chat-tools > .btn { flex: 0 0 auto; }
-.chat-online { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* the count keeps its width; the search field gives way instead */
+.chat-online { flex: 0 0 auto; white-space: nowrap; }
 
 .chat-search {
   flex: 1 1 auto;
@@ -4966,4 +4968,45 @@ td.is-lab::before { font-weight: 600; }
   .theme-switch { --toggle-size: 9px; margin-left: 4px; }
 
   .brand__name { font-size: 15px; }
+}
+
+/* --- the arrow back to the newest messages ---------------------------- */
+.chat-jump {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  z-index: 52;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper-2);
+  color: var(--accent-ink);
+  box-shadow: 0 10px 22px -12px rgba(20, 18, 16, 0.55);
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.chat-jump[hidden] { display: none; }
+.chat-jump svg { width: 18px; height: 18px; }
+.chat-jump:hover { border-color: var(--accent); }
+.chat-jump:active { transform: translateX(-50%) scale(0.94); }
+
+[data-theme="dark"] .chat-jump {
+  background: #221d17;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* the page's own back-to-top button has nothing to do here */
+.chat-page .to-top { display: none; }
+
+@media (max-width: 859px) {
+  .chat-jump { bottom: calc(80px + 63px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-jump { transition: none; }
 }
