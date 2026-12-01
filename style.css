@@ -3590,7 +3590,7 @@ td.is-lab::before { font-weight: 600; }
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  padding: 10px max(16px, calc((100vw - var(--wrap, 1080px)) / 2)) calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 4% calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
   background: rgba(252, 249, 243, 0.92);
   backdrop-filter: saturate(150%) blur(14px);
@@ -4086,9 +4086,10 @@ td.is-lab::before { font-weight: 600; }
   /* on the chat page the whole item wears a saffron neon outline, so it reads
      as "you are here" rather than "tap this" */
   border-radius: 20%;
-  /* grow the box upward so the raised circle sits inside the frame */
-  padding-top: 15px;
-  margin-top: -12px;
+  /* grow the box just enough to take the raised button, and no more: the bar
+     is 62px tall, so 8px of lift keeps the frame inside it */
+  padding-top: 8px;
+  margin-top: -8px;
   box-shadow:
     0 0 0 1.5px var(--accent),
     0 0 12px rgba(255, 153, 51, 0.5),
@@ -4380,9 +4381,15 @@ td.is-lab::before { font-weight: 600; }
   display: flex;
   align-items: flex-end;
   gap: 10px;
+  /* the row was shrink-wrapping as a flex item, which is what made the field
+     look narrow on a wide screen; it now takes the whole bar and the thread
+     width so the two line up */
+  width: 100%;
+  max-width: var(--wrap, 1080px);
+  margin-inline: auto;
 }
 
-.chat-composer textarea { flex: 1 1 auto; }
+.chat-composer textarea { flex: 1 1 auto; width: 100%; min-width: 0; }
 
 /* --- profile panel ----------------------------------------------------- */
 .chat-settings .panel__head { align-items: center; }
@@ -4811,4 +4818,114 @@ td.is-lab::before { font-weight: 600; }
 
 @media (max-width: 480px) {
   .chat-btn { width: 40px; height: 40px; }
+}
+
+/* ==========================================================================
+   SIGN OUT BUTTON
+   From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/thin-duck-22
+   Adapted to the site's saffron, and on a phone — where there is no hover — the
+   open state is the resting state, so the word is always there to read.
+   ========================================================================== */
+.signout {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 42px;
+  height: 42px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--accent);
+  color: #2c1200;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 2px 2px 10px rgba(20, 18, 16, 0.2);
+  transition: width 0.3s ease, border-radius 0.3s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.signout__sign {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.3s ease, padding 0.3s ease;
+}
+
+.signout__sign svg {
+  width: 17px;
+  height: 17px;
+}
+
+.signout__sign svg path { fill: #2c1200; }
+
+.signout__text {
+  position: absolute;
+  right: 0;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #2c1200;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: width 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+}
+
+.signout:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+.signout:active { transform: translate(2px, 2px); }
+
+@media (hover: hover) {
+  .signout:hover {
+    width: 122px;
+    border-radius: 40px;
+  }
+
+  .signout:hover .signout__sign {
+    width: 30%;
+    padding-left: 16px;
+  }
+
+  .signout:hover .signout__text {
+    opacity: 1;
+    width: 70%;
+    padding-right: 10px;
+  }
+}
+
+/* no pointer to hover with: open it by default, sized to leave the header
+   room for the brand, the attendance button and the switch */
+@media (hover: none) {
+  .signout {
+    width: 96px;
+    margin-right: 6px;
+    border-radius: 40px;
+  }
+
+  .signout .signout__sign {
+    width: 30%;
+    padding-left: 12px;
+  }
+
+  .signout .signout__text {
+    opacity: 1;
+    width: 70%;
+    padding-right: 6px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signout,
+  .signout__sign,
+  .signout__text { transition: none; }
 }

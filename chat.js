@@ -440,21 +440,47 @@
   /* --- pinning ------------------------------------------------------------ */
   function setPin(id, on) {
     var uid = state.session.user.id;
+    var row = rowById(id);
 
-    if (!on) {
-      return db.from("pins").delete().eq("message_id", Number(id)).eq("user_id", uid)
-        .then(afterPin);
+    var before = { ids: state.pinnedIds, banner: state.pinned };
+
+    /* the screen moves first; the request catches up */
+    if (on && row) {
+      state.pinnedIds = {};
+      state.pinnedIds[row.id] = true;
+      state.pinned = { id: row.id, body: row.body, display_name: row.display_name };
+    } else {
+      state.pinnedIds = {};
+      state.pinned = null;
     }
+    renderPin();
+    render(false);
 
-    db.from("pins").delete().eq("user_id", uid).then(function () {
-      db.from("pins").insert({ user_id: uid, message_id: Number(id) }).then(afterPin);
+    var request = on
+      /* one row per person is already enforced, so a single upsert replaces
+         whatever was pinned before — no delete round trip first */
+      ? db.from("pins").upsert(
+          { user_id: uid, message_id: Number(id) },
+          { onConflict: "user_id" }
+        )
+      : db.from("pins").delete().eq("user_id", uid);
+
+    request.then(function (res) {
+      if (!res || !res.error) return error("");
+      state.pinnedIds = before.ids;
+      state.pinned = before.banner;
+      renderPin();
+      render(false);
+      error(res.error.message);
     });
   }
 
-  function afterPin(res) {
-    if (res && res.error) return error(res.error.message);
-    error("");
-    loadPinned();
+  function dropRow(id) {
+    var out = [];
+    state.rows.forEach(function (m) {
+      if (String(m.id) !== String(id)) out.push(m);
+    });
+    return out;
   }
 
   /* --- sending, editing, replying ---------------------------------------- */
@@ -480,27 +506,69 @@
     busy(el.send, true);
     error("");
 
-    var done = function (res) {
-      busy(el.send, false);
-      if (res.error) return error(res.error.message);
+    /* an edit shows on the bubble straight away */
+    if (state.editId) {
+      var editing = rowById(state.editId);
+      var wasBody = editing ? editing.body : "";
+      var wasEdited = editing ? editing.edited_at : null;
+      var stamp = new Date().toISOString();
+
+      if (editing) {
+        editing.body = body;
+        editing.edited_at = stamp;
+        render(false);
+      }
       el.composer.value = "";
       clearStrip();
       error("");
-      loadMessages(true);
-      loadPinned();
-    };
 
-    if (state.editId) {
-      db.from("messages")
-        .update({ body: body, edited_at: new Date().toISOString() })
-        .eq("id", state.editId)
-        .then(done);
+      db.from("messages").update({ body: body, edited_at: stamp })
+        .eq("id", editing ? editing.id : state.editId)
+        .then(function (res) {
+          busy(el.send, false);
+          if (!res.error) return;
+          if (editing) {
+            editing.body = wasBody;
+            editing.edited_at = wasEdited;
+            render(false);
+          }
+          error(res.error.message);
+        });
       return;
     }
 
     var row = { sender_id: state.session.user.id, body: body };
     if (state.replyTo) row.reply_to = state.replyTo;
-    db.from("messages").insert(row).then(done);
+
+    /* the new message appears before the database answers; the realtime echo
+       is ignored because the id is already on screen */
+    var tempId = "t" + Date.now();
+    var optimistic = {
+      id: tempId,
+      sender_id: state.session.user.id,
+      display_name: state.profile.display_name,
+      body: body,
+      created_at: new Date().toISOString(),
+      edited_at: null,
+      reply_to: state.replyTo,
+      reply_body: state.replyTo && rowById(state.replyTo) ? rowById(state.replyTo).body : null,
+      reply_name: state.replyTo && rowById(state.replyTo) ? rowById(state.replyTo).display_name : null
+    };
+    state.rows.push(optimistic);
+    render(false);
+    el.composer.value = "";
+    clearStrip();
+    error("");
+
+    db.from("messages").insert(row).select("id").maybeSingle().then(function (res) {
+      busy(el.send, false);
+      if (res.error) {
+        state.rows = dropRow(tempId);
+        render(false);
+        return error(res.error.message);
+      }
+      if (res.data && res.data.id != null) optimistic.id = res.data.id;
+    });
   }
 
   if (el.send) el.send.addEventListener("click", sendMessage);
@@ -645,13 +713,25 @@
           el.menu.innerHTML = menuHtml("delete");
           return;
         }
-        db.from("messages").delete().eq("id", menuState.id).then(function (res) {
-          if (res.error) return error(res.error.message);
-          error("");
-          loadMessages(true);
-          loadPinned();
+        var id = menuState.id;
+        var backup = state.rows.slice();
+        var hadPin = !!state.pinnedIds[id];
+
+        state.rows = dropRow(id);
+        delete state.pinnedIds[id];
+        if (state.pinned && String(state.pinned.id) === String(id)) state.pinned = null;
+        renderPin();
+        render(false);
+        closeMenu();
+
+        db.from("messages").delete().eq("id", id).then(function (res) {
+          if (!res.error) return error("");
+          state.rows = backup;
+          if (hadPin) state.pinnedIds[id] = true;
+          render(false);
+          error(res.error.message);
         });
-        return closeMenu();
+        return;
       }
 
       if (act === "report") {
@@ -781,7 +861,7 @@
     if (state.channel) return;
 
     state.channel = db.channel("bu-chat", { config: { presence: { key: state.session.user.id } } })
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, refresh)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, onInsert)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, refresh)
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, refresh)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "profiles" }, loadPeople)
@@ -801,6 +881,25 @@
         if (status === "SUBSCRIBED") {
           state.channel.track({ name: state.profile.display_name });
         }
+      });
+  }
+
+  /* a new message is fetched on its own and slotted in, so the thread never
+     blanks and nothing already on screen is fetched twice */
+  function onInsert(payload) {
+    if (!state.profile || !payload || !payload.new) return;
+    var id = payload.new.id;
+    if (state.rows.some(function (m) { return String(m.id) === String(id); })) return;
+
+    db.from("messages_with_author")
+      .select("id, sender_id, body, created_at, edited_at, reply_to, display_name, reply_body, reply_name")
+      .eq("id", id)
+      .maybeSingle()
+      .then(function (res) {
+        if (res.error || !res.data) return;
+        if (state.rows.some(function (m) { return String(m.id) === String(res.data.id); })) return;
+        state.rows.push(res.data);
+        render(false);
       });
   }
 
