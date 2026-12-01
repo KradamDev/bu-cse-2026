@@ -326,24 +326,29 @@
     });
   }
 
-  /* --- Theme toggle ------------------------------------------------------ */
+  /* --- Theme switch ------------------------------------------------------ */
+  /* The switch is a checkbox: the page reads its state, and flipping it sets
+     the theme. Anything else that changes the theme calls syncThemeSwitch so
+     the knob stays in step. */
   var themeBtn = document.querySelector("[data-theme-toggle]");
 
-  function applyThemeLabel() {
+  function setTheme(next) {
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("bu-theme", next); } catch (e) {}
+    syncThemeSwitch();
+  }
+
+  function syncThemeSwitch() {
+    if (!themeBtn) return;
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
-    if (themeBtn) {
-      themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-      themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
-    }
+    themeBtn.checked = dark;
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   }
 
   if (themeBtn) {
-    applyThemeLabel();
-    themeBtn.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("bu-theme", next); } catch (e) {}
-      applyThemeLabel();
+    syncThemeSwitch();
+    themeBtn.addEventListener("change", function () {
+      setTheme(themeBtn.checked ? "dark" : "light");
     });
   }
 
@@ -362,9 +367,12 @@
     '<path d="m8.5 15.5 2.2 2.2 4.3-4.6"/></svg>';
 
   var headerInner = document.querySelector(".header-inner");
-  var themeToggle = document.querySelector("[data-theme-toggle]");
-  if (headerInner && themeToggle) {
-    headerInner.insertBefore(attBtn, themeToggle);
+  /* the switch is a checkbox inside a label now, so the label is the thing
+     that sits in the header row */
+  var themeAnchor = document.querySelector(".theme-switch") ||
+    document.querySelector("[data-theme-toggle]");
+  if (headerInner && themeAnchor && themeAnchor.parentElement === headerInner) {
+    headerInner.insertBefore(attBtn, themeAnchor);
   } else if (headerInner) {
     headerInner.appendChild(attBtn);
   }
