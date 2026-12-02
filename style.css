@@ -334,6 +334,38 @@ a { color: inherit; text-decoration: none; }
 
 .hero__grid > .reveal { container-type: inline-size; }
 
+/* --- the orb behind the hero heading ------------------------------------- */
+/* It sits in the text column and is drawn by orb.js; the column is a
+   container, so this positions against the column rather than the page. */
+.hero-orb {
+  position: absolute;
+  left: 46%;
+  top: 44%;
+  width: min(118%, 560px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* the heading, the paragraph and the buttons sit above it */
+.hero-orb ~ * { position: relative; z-index: 1; }
+
+[data-theme="dark"] .hero-orb { opacity: 0.5; }
+
+@media (max-width: 859px) {
+  /* the column is taller here, so the orb rides higher to stay behind the
+     heading rather than behind the buttons */
+  .hero-orb { left: 50%; top: 26%; width: min(128%, 380px); opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* the canvas still shows, held on one frame by orb.js */
+  .hero-orb { opacity: 0.45; }
+}
+
 .hero h1 .line { display: block; }
 
 /* the two plain lines are set uppercase and driven out to the full width of
@@ -1889,67 +1921,7 @@ html { scroll-behavior: auto; }
 
 .link-list a:hover .link-list__arrow { transform: translate(2px, -2px); }
 
-/* --- Background line art -------------------------------------------------- */
-.bg-art {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  color: var(--ink);
-}
 
-.bg-art__shape {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 220px;
-  height: 220px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.085;
-  will-change: translate, rotate;
-}
-
-/* each shape takes its own lap around the viewport */
-.bg-art__ring { animation-duration: 96s, 260s; animation-delay: -12s, 0s;  width: 320px; height: 320px; }
-.bg-art__tri { animation-duration: 128s, 320s; animation-delay: -40s, -30s; width: 260px; height: 260px; }
-.bg-art__plus { animation-duration: 84s, 200s; animation-delay: -64s, -70s; width: 180px; height: 180px; }
-.bg-art__arc { animation-duration: 112s, 300s; animation-delay: -8s, -120s; width: 240px; height: 240px; }
-.bg-art__square { animation-duration: 140s, 280s; animation-delay: -96s, -50s; width: 200px; height: 200px; opacity: 0.07; }
-.bg-art__hex { animation-duration: 104s, 340s; animation-delay: -24s, -200s; width: 230px; height: 230px; }
-.bg-art__dots { animation-duration: 150s, 220s; animation-delay: -70s, -20s; width: 300px; height: 300px; opacity: 0.06; }
-.bg-art__wave { animation-duration: 118s, 240s; animation-delay: -110s, -90s; width: 280px; height: 280px; opacity: 0.075; }
-.bg-art__cross { animation-duration: 90s, 180s; animation-delay: -34s, -10s; width: 150px; height: 150px; opacity: 0.07; }
-
-/* travelling path: a slow lap through all four corners */
-@keyframes bg-roam {
-  0%   { translate: -18vw 8vh; }
-  20%  { translate: 58vw -14vh; }
-  40%  { translate: 78vw 62vh; }
-  60%  { translate: 24vw 84vh; }
-  80%  { translate: -14vw 46vh; }
-  100% { translate: -18vw 8vh; }
-}
-
-@keyframes bg-turn {
-  from { rotate: 0deg; }
-  to   { rotate: 360deg; }
-}
-
-@media (max-width: 700px) {
-.bg-art__shape { width: 150px; height: 150px; opacity: 0.07; }
-  .bg-art__ring { width: 190px; height: 190px; }
-  .bg-art__dots { width: 190px; height: 190px; }
-}
-
-
-@media (prefers-reduced-motion: reduce) {
-.bg-art__shape { animation: none !important; }
-}
 
 
 /* --- Load more (photo wall) ----------------------------------------------- */
@@ -2336,7 +2308,6 @@ body { padding-bottom: 78px; }
     linear-gradient(to bottom, rgba(240, 234, 221, 0.05) 1px, transparent 1px);
 }
 
-[data-theme="dark"] .bg-art svg { opacity: 0.06; }
 
 [data-theme="dark"] .site-header {
   background: rgba(23, 21, 15, 0.85);
@@ -2489,9 +2460,6 @@ body::after {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to   { transform: translate3d(3%, -3%, 0) scale(1.08); }
 }
-
-.bg-art__shape { opacity: 0.05; }
-.bg-art__tri, .bg-art__hex, .bg-art__dots, .bg-art__wave, .bg-art__cross, .bg-art__square { display: none; }
 
 /* --- the glass recipe ---------------------------------------------------- */
 .hero-card, .panel, .inside-card, .file-card, .project-card, .about-card, .feedback-aside, .portfolio-cta, .timetable--grid, .student-list, .stub, .section-nav a, .theme-toggle, .nav-toggle, .search-field, .field input, .field select, .field textarea {
@@ -2979,64 +2947,7 @@ td.is-lab::before { font-weight: 600; }
 }
 
 
-/* --- the background art is computer science ---------------------------- */
-.bg-art .art-code {
-  fill: currentColor;
-  stroke: none;
-  font-family: var(--mono);
-  font-size: 46px;
-  letter-spacing: 0.01em;
-}
 
-.bg-art .art-code--sm { font-size: 22px; }
-
-/* formulas sit a little stronger than the line art so they can be read */
-.bg-art__shape.art-text { --g: 0.1; }
-
-/* --- fixed composition -------------------------------------------------
-   Nothing moves. Each motif holds one place in the viewport, laid out on a
-   45-degree rhythm so the whole field reads as one diagonal grid. */
-.bg-art__shape {
-  /* a still field: the motifs sit at one flat weight and stay there */
-  --g: 0.05;
-  opacity: var(--g);
-}
-
-.bg-art__shape.art-text { --g: 0.1; }
-
-.art-demorgan { top: -8%; left: 3%; width: 440px; height: 96px; }
-.art-main { top: 17%; left: 44%; width: 520px; height: 94px; }
-.art-tree { top: 16%; left: -3%; width: 260px; height: 260px; }
-.art-bigo { top: 29%; left: 8%; width: 240px; height: 80px; }
-.art-list { top: 40%; left: 54%; width: 340px; height: 128px; }
-.art-truth { top: 51%; left: 1%; width: 250px; height: 164px; }
-.art-binary { top: 62%; left: 29%; width: 380px; height: 90px; }
-.art-stack { top: 71%; left: 79%; width: 220px; height: 244px; }
-.art-recur { top: 81%; left: 9%; width: 330px; height: 92px; }
-.art-while { top: 90%; left: 45%; width: 330px; height: 92px; }
-.art-sql { top: 13%; left: 61%; width: 460px; height: 92px; }
-.art-gates { top: 25%; left: 85%; width: 300px; height: 140px; }
-.art-git { top: 45%; left: 69%; width: 400px; height: 92px; }
-.art-search { top: 57%; left: 11%; width: 320px; height: 120px; }
-.art-exp { top: 72%; left: 57%; width: 220px; height: 84px; }
-.art-graph { top: 33%; left: 91%; width: 280px; height: 254px; }
-.art-guard { top: 92%; left: 65%; width: 320px; height: 94px; }
-.art-flow { top: 97%; left: 19%; width: 360px; height: 114px; }
-
-@media (max-width: 899px) {
-.bg-art__shape.art-text { --g: 0.1; }
-  .art-truth, .art-stack, .art-recur, .art-gates, .art-graph, .art-search, .art-flow, .art-sql, .art-git { display: none; }
-  /* nine motifs, fixed, at half the desktop size */
-  .art-demorgan { top: -3%; left: 2%; width: 220px; height: 48px; }
-  .art-main { top: 20%; left: 22%; width: 260px; height: 47px; }
-  .art-tree { top: 24%; left: -6%; width: 130px; height: 130px; }
-  .art-bigo { top: 38%; left: 58%; width: 120px; height: 40px; }
-  .art-list { top: 50%; left: 6%; width: 170px; height: 64px; }
-  .art-binary { top: 62%; left: 34%; width: 190px; height: 45px; }
-  .art-while { top: 74%; left: 8%; width: 165px; height: 46px; }
-  .art-exp { top: 85%; left: 52%; width: 110px; height: 42px; }
-  .art-guard { top: 94%; left: 16%; width: 160px; height: 47px; }
-}
 
 
 /* --- month controls ---------------------------------------------------- */
