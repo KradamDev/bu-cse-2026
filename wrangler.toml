@@ -1,0 +1,20 @@
+# Cloudflare Worker configuration for bu-cse-2026.
+#
+# The site is a folder of static files. This tells Wrangler to upload the whole
+# folder as assets and serve it as-is — no build step, no bundler.
+#
+# Deploy with:
+#   npx wrangler deploy
+#
+# The repo has no package.json on purpose: Wrangler needs nothing installed
+# besides itself, and the site itself needs no dependencies at all.
+
+name = "bu-cse-2026"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./"
+
+# Serve unknown paths as a plain 404 instead of falling back to index.html.
+# The fallback is what makes a missing page look like the home page.
+not_found_handling = "404-page"
