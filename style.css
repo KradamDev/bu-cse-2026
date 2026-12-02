@@ -50,6 +50,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* no blue flash on tap: the site shows its own press state instead */
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   /* anchors land tight; each section's own top padding supplies the gap */
   scroll-padding-top: 5px;
@@ -4752,4 +4754,20 @@ td.is-lab::before { font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   .chat-jump { transition: none; }
+}
+
+/* --- press feedback ------------------------------------------------------
+   The WebView's blue tap flash is off, so every control answers a tap itself:
+   a small dim while the finger is down, and nothing for a mouse. */
+@media (hover: none) {
+  .btn:active,
+  .file-card:active,
+  .link-list a:active,
+  .section-nav a:active,
+  .bottom-nav a:active,
+  .panel__link:active,
+  .nav a:active,
+  .student-list a:active {
+    opacity: 0.72;
+  }
 }
