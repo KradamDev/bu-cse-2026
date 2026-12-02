@@ -2444,31 +2444,12 @@ html { scroll-padding-top: 14px; }
 }
 
 
-/* ==========================================================================
-   LIQUID GLASS LAYER
-   Soft, fluid surfaces: deep rounding, glossy specular tops, warm amber
-   refraction, slow drifting light. No per-element backdrop blur, so the
-   page stays smooth while still reading as glass.
-   ========================================================================== */
-
+/* --- spacing scale -------------------------------------------------------
+   The glass layer that used to sit here re-declared every colour, both radii
+   and both shadows, so it quietly overrode the flat tokens at the top of the
+   file: cards kept their 22px corners and their glow whatever the rules above
+   said. Only the spacing scale was worth keeping. */
 :root {
-  --paper: #f7f3ec;
-  --paper-2: #fffdfa;
-  --ink: #17130e;
-  --ink-2: #3b342b;
-  --muted: #5f574c;
-  --line: rgba(255, 255, 255, 0.75);
-  --line-strong: rgba(255, 255, 255, 0.9);
-  --accent: #ff8a1f;
-  --accent-ink: #b0510a;
-  --accent-soft: #ffe9d2;
-
-  --radius: 22px;
-  --radius-lg: 30px;
-  --shadow-sm: 0 2px 6px -2px rgba(120, 80, 20, 0.18);
-  --shadow: 0 26px 50px -32px rgba(120, 80, 20, 0.5), 0 2px 6px -2px rgba(120, 80, 20, 0.14);
-
-
   --sp-1: 6px;  --sp-2: 10px; --sp-3: 14px; --sp-4: 18px;
   --sp-5: 24px; --sp-6: 32px; --sp-7: 44px; --sp-8: 60px; --sp-9: 80px;
 }
@@ -4813,4 +4794,63 @@ img, svg { -webkit-user-drag: none; }
   .student-list a:active {
     opacity: 0.72;
   }
+}
+
+/* --- skeleton -------------------------------------------------------------
+   Shown while the session and the thread are in flight, so the page is never a
+   blank rectangle. Same paper as the rest of the site, a shade darker, with one
+   soft highlight crossing it. */
+.chat-skeleton {
+  display: grid;
+  gap: 16px;
+  padding: 4px 0 0;
+}
+
+.sk {
+  display: block;
+  border-radius: var(--radius);
+  background: var(--tint-strong);
+  position: relative;
+  overflow: hidden;
+}
+
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-100%);
+  animation: sk-sweep 1.5s ease-in-out infinite;
+}
+
+[data-theme="dark"] .sk { background: rgba(240, 234, 221, 0.08); }
+[data-theme="dark"] .sk::after {
+  background: linear-gradient(90deg, transparent, rgba(240, 234, 221, 0.1), transparent);
+}
+
+@keyframes sk-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.sk-tools { display: flex; gap: 10px; align-items: center; }
+.sk--search { height: 44px; flex: 1 1 auto; }
+.sk--pill { height: 44px; width: 84px; flex: 0 0 auto; }
+
+.sk-log { display: grid; gap: 12px; padding: 8px 0; }
+.sk--line { height: 12px; width: 120px; margin: 4px auto; }
+.sk--short { width: 90px; }
+
+.sk--bubble { height: 54px; width: 62%; }
+.sk--bubble.sk--narrow { height: 38px; width: 44%; }
+.sk--them { justify-self: start; }
+.sk--mine { justify-self: end; background: var(--accent-soft); }
+[data-theme="dark"] .sk--mine { background: rgba(255, 153, 51, 0.16); }
+
+.sk-composer { display: flex; gap: 10px; align-items: center; padding-top: 6px; }
+.sk--field { height: 44px; flex: 1 1 auto; border-radius: 999px; }
+.sk--send { height: 44px; width: 92px; border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk::after { animation: none; opacity: 0; }
 }

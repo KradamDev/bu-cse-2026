@@ -33,6 +33,7 @@
     auth: q("[data-auth-panel]"),
     claim: q("[data-claim-panel]"),
     chat: q("[data-chat-panel]"),
+    skeleton: q("[data-skeleton-panel]"),
     claimForm: q("[data-form='claim']"),
     claimName: q("[data-claim-name]"),
     googleBtns: document.querySelectorAll("[data-google]"),
@@ -72,9 +73,17 @@
     [el.auth, el.claim, el.chat].forEach(function (n) {
       if (n) n.hidden = n !== node;
     });
+    /* the sign-in and the claim panels are complete the moment they appear; the
+       thread is not, so its skeleton stays up until the first paint */
+    if (el.skeleton && node !== el.chat) el.skeleton.hidden = true;
+  }
+
+  function skeletonOff() {
+    if (el.skeleton && !el.skeleton.hidden) el.skeleton.hidden = true;
   }
 
   function error(msg) {
+    if (msg) skeletonOff();
     document.querySelectorAll("[data-error]").forEach(function (node) {
       node.textContent = msg || "";
       node.hidden = !msg;
@@ -385,6 +394,7 @@
 
     if (!keepScroll || nearBottom) scrollToEnd();
     state.firstRender = false;
+    skeletonOff();
     syncJump();
   }
 

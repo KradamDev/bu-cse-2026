@@ -326,18 +326,6 @@
     });
   }
 
-  /* --- Offline shell ------------------------------------------------------
-     The service worker caches every page, the stylesheet, the scripts, the
-     syllabus and the photographs on the first visit, so the site opens with
-     the radio off and every link answers from disk. Registration is silent: if
-     the browser has no service worker, or the page is not on https, nothing
-     happens and the site works exactly as before. */
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () { /* offline stays off, the site still works */ });
-    });
-  }
-
   /* --- Theme switch ------------------------------------------------------ */
   /* The switch is a checkbox: the page reads its state, and flipping it sets
      the theme. Anything else that changes the theme calls syncThemeSwitch so
