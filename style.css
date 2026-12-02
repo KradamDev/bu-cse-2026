@@ -24,7 +24,8 @@
   --max: 1180px;
   --gutter: 20px;
 
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* the body face: Rubik, in place of Inter */
+  --sans: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   /* the display face: a rounded sans now, in place of Instrument Serif */
   --serif: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
