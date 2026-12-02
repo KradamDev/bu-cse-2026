@@ -348,6 +348,9 @@ a { color: inherit; text-decoration: none; }
   z-index: 0;
   pointer-events: none;
   opacity: 0.32;
+  /* it is a fixed box of known size; contain keeps its repaints from reaching
+     the rest of the page */
+  contain: strict;
   /* the element's size is set by orb.js; this only stops a flash of a
      wrongly-sized canvas before the script runs */
   width: 120vmax;

@@ -392,14 +392,28 @@
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "auto" });
   }
 
-  /* the arrow appears once you have scrolled up out of the newest messages */
+  /* The arrow appears once you have scrolled up out of the newest messages.
+     Reading scrollHeight forces the browser to finish layout, so it is read at
+     most once a frame rather than once per scroll event — otherwise a fast
+     flick queues a reflow for every event it fires. */
+  var jumpQueued = false;
+
   function syncJump() {
     if (!el.jump) return;
     var fromBottom = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
     el.jump.hidden = fromBottom < 220;
   }
 
-  window.addEventListener("scroll", syncJump, { passive: true });
+  function queueJump() {
+    if (jumpQueued) return;
+    jumpQueued = true;
+    requestAnimationFrame(function () {
+      jumpQueued = false;
+      syncJump();
+    });
+  }
+
+  window.addEventListener("scroll", queueJump, { passive: true });
   window.addEventListener("resize", syncJump);
 
   if (el.jump) {

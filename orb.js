@@ -25,7 +25,7 @@
 
   var FPS = 30;                      // the orb is slow; 30 reads as smooth
   var MAX_DPR = 1.5;                 // a 3x screen gains nothing here
-  var MAX_BACKING = 1400;            // ceiling on the canvas, whatever the screen
+  var MAX_BACKING = 900;             // ceiling on the canvas, whatever the screen
   var ENCLOSE = 1.25;                // sphere covers the screen diagonal
   var SLOW = 0.5;                    // half the preset's pace
   var DOT_ALPHA = 0.55;              // nodes sit back; the web between them stays
@@ -137,6 +137,17 @@
   new MutationObserver(function () {
     if (reduce.matches || !started) still();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  /* Scrolling gets the main thread to itself. Repainting a full-screen canvas
+     every 33ms competes with the compositor for exactly the frames the reader
+     is dragging, so the orb holds still while the page moves and picks up again
+     a beat after it settles — invisible, because the orb is already slow. */
+  var scrollTimer = 0;
+  window.addEventListener("scroll", function () {
+    stop();
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(wake, 160);
+  }, { passive: true });
 
   var resizeTimer = 0;
   window.addEventListener("resize", function () {
