@@ -2168,32 +2168,59 @@ body { padding-bottom: 78px; }
     right: 0;
     bottom: 0;
     z-index: 60;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+    /* a row rather than a grid, so the current item can take more of the bar */
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
     background: var(--paper-2);
     border-top: 1px solid var(--line);
   }
 
   .bottom-nav a {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 3px;
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-width: 0;
     min-height: 52px;
-    margin: 0 2px;
-    padding: 3px 1px;
+    padding: 3px 4px;
     border-radius: var(--radius);
     color: var(--ink-2);
     font-size: 12px;
     line-height: 1.15;
     letter-spacing: -0.01em;
     text-align: center;
-    transition: color 0.16s ease, background-color 0.16s ease;
+    white-space: nowrap;
+    /* the growth of the current item is the whole transition: everything else
+       eases because the columns are sharing one row */
+    transition: flex-grow 300ms cubic-bezier(0.22, 0.61, 0.36, 1),
+                color 160ms ease, background-color 160ms ease;
   }
 
-  .bottom-nav a svg { width: 21px; height: 21px; }
+  .bottom-nav a svg { width: 21px; height: 21px; flex: 0 0 auto; }
+
+  /* every label is folded away; only the current page opens its own */
+  .bottom-nav a > span:not(.chat-btn):not(.nav-badge) {
+    max-width: 0;
+    margin-left: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-width 300ms cubic-bezier(0.22, 0.61, 0.36, 1),
+                margin-left 300ms cubic-bezier(0.22, 0.61, 0.36, 1),
+                opacity 180ms ease;
+  }
+
+  .bottom-nav a[aria-current="page"] {
+    flex-grow: 2.6;
+  }
+
+  .bottom-nav a[aria-current="page"] > span:not(.chat-btn):not(.nav-badge) {
+    max-width: 82px;
+    margin-left: 7px;
+    opacity: 1;
+  }
 
   .bottom-nav a:active { background: rgba(20, 18, 16, 0.04); }
 
@@ -2201,6 +2228,11 @@ body { padding-bottom: 78px; }
     background: var(--accent-soft);
     color: #9a3f06;
     font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bottom-nav a,
+    .bottom-nav a > span:not(.chat-btn):not(.nav-badge) { transition: none; }
   }
 
   .bottom-nav a[aria-current="page"] svg { stroke-width: 2; }
