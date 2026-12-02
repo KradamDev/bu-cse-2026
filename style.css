@@ -334,6 +334,9 @@ a { color: inherit; text-decoration: none; }
   color: var(--accent);
 }
 
+/* the closing word, in the accent without the italic */
+.hero__mark { color: var(--accent); }
+
 .hero__lead {
   margin-top: 18px;
   max-width: 46ch;
