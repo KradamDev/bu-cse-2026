@@ -1282,6 +1282,21 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 0.02em;
 }
 
+/* a portrait in the same circle: the crop is square and centred on the face,
+   and object-position keeps the head in view if the box ever changes shape */
+.avatar--photo {
+  overflow: hidden;
+  background: var(--line);
+}
+
+.avatar--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+  display: block;
+}
+
 .about-card__name { font-size: 15px; font-weight: 600; }
 
 .about-card__role {
