@@ -326,6 +326,23 @@
     });
   }
 
+  /* --- One-time cleanup ---------------------------------------------------
+     A caching service worker used to be registered here. It is gone, but a
+     device that installed it keeps it until something unregisters it, and a
+     half-updated worker is what makes every page fail to load. This runs once
+     on any page that still opens, clears the registration and the caches, and
+     leaves the site as a plain website. */
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (reg) { reg.unregister(); });
+    }).catch(function () {});
+    if (window.caches && caches.keys) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (key) { caches.delete(key); });
+      }).catch(function () {});
+    }
+  }
+
   /* --- Theme switch ------------------------------------------------------ */
   /* The switch is a checkbox: the page reads its state, and flipping it sets
      the theme. Anything else that changes the theme calls syncThemeSwitch so
