@@ -334,36 +334,31 @@ a { color: inherit; text-decoration: none; }
 
 .hero__grid > .reveal { container-type: inline-size; }
 
-/* --- the orb behind the hero heading ------------------------------------- */
-/* It sits in the text column and is drawn by orb.js; the column is a
-   container, so this positions against the column rather than the page. */
-.hero-orb {
-  position: absolute;
-  left: 46%;
-  top: 44%;
-  width: min(118%, 560px);
-  height: auto;
-  aspect-ratio: 1 / 1;
+/* --- the orb field -------------------------------------------------------
+   One canvas, fixed to the viewport, drawn by orb.js. It is sized so the
+   sphere encloses the screen the way a sphere encloses a box: the canvas is a
+   square whose side is 1.25 times the viewport diagonal, because the engine
+   draws its sphere across 80% of the square it is given. Centred, so the
+   corners of the screen sit just inside the surface. */
+.orb-field {
+  position: fixed;
+  left: 50%;
+  top: 50%;
   transform: translate(-50%, -50%);
   z-index: 0;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.32;
+  /* the element's size is set by orb.js; this only stops a flash of a
+     wrongly-sized canvas before the script runs */
+  width: 120vmax;
+  height: 120vmax;
 }
 
-/* the heading, the paragraph and the buttons sit above it */
-.hero-orb ~ * { position: relative; z-index: 1; }
-
-[data-theme="dark"] .hero-orb { opacity: 0.5; }
-
-@media (max-width: 859px) {
-  /* the column is taller here, so the orb rides higher to stay behind the
-     heading rather than behind the buttons */
-  .hero-orb { left: 50%; top: 26%; width: min(128%, 380px); opacity: 0.45; }
-}
+[data-theme="dark"] .orb-field { opacity: 0.38; }
 
 @media (prefers-reduced-motion: reduce) {
-  /* the canvas still shows, held on one frame by orb.js */
-  .hero-orb { opacity: 0.45; }
+  /* the field still shows, held on one frame by orb.js */
+  .orb-field { opacity: 0.26; }
 }
 
 .hero h1 .line { display: block; }

@@ -25,6 +25,8 @@
 
   var FPS = 30;                      // the orb is slow; 30 reads as smooth
   var MAX_DPR = 1.5;                 // a 3x screen gains nothing here
+  var MAX_BACKING = 1400;            // ceiling on the canvas, whatever the screen
+  var ENCLOSE = 1.25;                // sphere covers the screen diagonal
   var STEP = 1000 / FPS;
 
   var cssSize = 0;                   // the square the orb is drawn in, in CSS px
@@ -34,17 +36,25 @@
   var visible = true;
   var started = false;
 
+  /* The screen is a box and the orb is a sphere around it: the canvas is a
+     square whose side is the viewport diagonal times 1.25, because the engine
+     draws its sphere across 80% of whatever square it is handed. Centred, the
+     four corners of the screen land just inside the surface. */
   function size() {
-    var box = canvas.getBoundingClientRect();
-    var side = Math.round(Math.min(box.width, box.height));
+    var side = Math.round(Math.hypot(window.innerWidth, window.innerHeight) * ENCLOSE);
     if (!side || side === cssSize) return false;
 
-    var dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
     cssSize = side;
-    canvas.width = Math.round(side * dpr);
-    canvas.height = Math.round(side * dpr);
-    /* setTransform rather than scale(), so a resize cannot stack transforms */
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.style.width = side + "px";
+    canvas.style.height = side + "px";
+
+    var dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
+    var backing = Math.min(Math.round(side * dpr), MAX_BACKING);
+    canvas.width = backing;
+    canvas.height = backing;
+    /* draw in CSS pixels whatever the backing store is, and never let a
+       resize stack transforms */
+    ctx.setTransform(backing / side, 0, 0, backing / side, 0, 0);
     return true;
   }
 
@@ -95,7 +105,7 @@
   }
 
   /* --- what counts as "worth painting" ---------------------------------- */
-  if ("IntersectionObserver" in window) {
+  if ("IntersectionObserver" in window && canvas.getBoundingClientRect) {
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
       if (visible) wake(); else stop();
