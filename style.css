@@ -16,10 +16,24 @@
   --accent-ink: #b45309;
   --accent-soft: #fff2e1;
 
-  --radius: 14px;
-  --radius-lg: 22px;
-  --shadow-sm: 0 1px 2px rgba(20, 18, 16, 0.04);
-  --shadow: 0 1px 2px rgba(20, 18, 16, 0.04), 0 14px 34px -16px rgba(20, 18, 16, 0.14);
+  /* flat tints: the row and header washes that used to come from the glass */
+  --tint: rgba(20, 18, 16, 0.035);
+  --tint-strong: rgba(20, 18, 16, 0.055);
+  --tint-hover: rgba(20, 18, 16, 0.07);
+  --tint-scroll: rgba(20, 18, 16, 0.22);
+
+  /* four steps: display, heading, body, label */
+  --type-display: clamp(1.8rem, 9.1cqw, 3.75rem);
+  --type-h2: clamp(1.35rem, 3.4vw, 2rem);
+  --type-body: 0.95rem;
+  --type-label: 11px;
+
+  /* two radii: surfaces, and pills. One shadow, used only where something
+     genuinely floats above the page. */
+  --radius: 2px;
+  --radius-lg: 2px;
+  --shadow-sm: none;
+  --shadow: 0 1px 2px rgba(20, 18, 16, 0.06);
 
   --max: 1180px;
   --gutter: 20px;
@@ -104,8 +118,9 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--mono);
-  font-size: 12px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: var(--type-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -194,9 +209,7 @@ a { color: inherit; text-decoration: none; }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(247, 245, 240, 0.82);
-  backdrop-filter: saturate(140%) blur(12px);
-  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 
@@ -220,7 +233,7 @@ a { color: inherit; text-decoration: none; }
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: var(--ink);
   color: var(--paper-2);
   font-family: var(--mono);
@@ -289,7 +302,7 @@ a { color: inherit; text-decoration: none; }
   height: 44px;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   cursor: pointer;
@@ -323,11 +336,12 @@ a { color: inherit; text-decoration: none; }
 .hero h1 {
   margin: 14px 0 0;
   font-family: var(--serif);
+  font-weight: 800;
   /* measured against the column it sits in, not the window: the column is
      about half the screen while the hero is two columns and nearly all of it
      once it stacks, so a viewport-based size wrapped the third line in
      between. 9.7cqw keeps "Making it memorable." on one line at every width. */
-  font-size: clamp(1.9rem, 9.7cqw, 4rem);
+  font-size: clamp(1.8rem, 9.1cqw, 3.75rem);
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -347,7 +361,7 @@ a { color: inherit; text-decoration: none; }
   transform: translate(-50%, -50%);
   z-index: 0;
   pointer-events: none;
-  opacity: 0.32;
+  opacity: 0.08;
   /* it is a fixed box of known size; contain keeps its repaints from reaching
      the rest of the page */
   contain: strict;
@@ -357,11 +371,16 @@ a { color: inherit; text-decoration: none; }
   height: 120vmax;
 }
 
-[data-theme="dark"] .orb-field { opacity: 0.38; }
+[data-theme="dark"] .orb-field { opacity: 0.1; }
+
+/* on a phone it costs the most and reads the least */
+@media (max-width: 859px) {
+  .orb-field { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   /* the field still shows, held on one frame by orb.js */
-  .orb-field { opacity: 0.26; }
+  .orb-field { opacity: 0.06; }
 }
 
 .hero h1 .line { display: block; }
@@ -381,9 +400,7 @@ a { color: inherit; text-decoration: none; }
 .hero h1 .line:nth-child(2) {
   font-size: clamp(2.1rem, 10.7cqw, 4.4rem);
   text-transform: uppercase;
-  text-align: justify;
-  text-align-last: justify;
-  -webkit-text-align-last: justify;
+  text-align: left;
   /* the tracking carries most of the slack, so the gap between the two words
      comes down to a fraction of what justification alone gave it. Measured at
      every width: 0.2em puts 68% of the slack in the letters on 'FOUR YEARS.'
@@ -552,7 +569,7 @@ a { color: inherit; text-decoration: none; }
   gap: 1px;
   margin-top: 4px;
   background: var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -726,7 +743,7 @@ a { color: inherit; text-decoration: none; }
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--paper);
   border: 1px solid var(--line);
   color: var(--accent-ink);
@@ -866,13 +883,13 @@ a { color: inherit; text-decoration: none; }
 }
 
 .timetable--grid caption {
+  /* the only explanation left on the page: small, quiet, sentence case */
   caption-side: bottom;
   text-align: left;
   padding-top: 10px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.01em;
   color: var(--muted);
 }
 
@@ -985,7 +1002,7 @@ a { color: inherit; text-decoration: none; }
   display: grid;
   gap: 1px;
   background: var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -1022,7 +1039,7 @@ a { color: inherit; text-decoration: none; }
   height: 44px;
   margin-bottom: 12px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: var(--paper);
   color: var(--muted);
   transition: border-color 0.16s ease;
@@ -1047,7 +1064,7 @@ a { color: inherit; text-decoration: none; }
   display: grid;
   gap: 1px;
   background: var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius);
   overflow: hidden;
   max-height: 340px;
   overflow-y: auto;
@@ -1160,7 +1177,7 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
   padding: 11px 13px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
@@ -1286,7 +1303,7 @@ a { color: inherit; text-decoration: none; }
   gap: 1px;
   margin-top: 18px;
   background: var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -1480,7 +1497,7 @@ a { color: inherit; text-decoration: none; }
   .field-row { grid-template-columns: 1fr 1fr; }
   .footer-top { grid-template-columns: 1.2fr 1fr; }
   .stub__cols { grid-template-columns: 1fr 1fr; }
-  .hero-card__stats { grid-template-columns: repeat(4, 1fr); }
+  .hero-card__stats { grid-template-columns: repeat(3, 1fr); }
   .feedback-panel { grid-template-columns: 1.4fr 1fr; align-items: stretch; }
 }
 
@@ -1540,7 +1557,7 @@ a { color: inherit; text-decoration: none; }
     align-items: center;
     min-height: 44px;
     padding: 12px 10px;
-    border-radius: 9px;
+    border-radius: var(--radius);
     font-size: 15px;
   }
 
@@ -1586,7 +1603,7 @@ html { scroll-behavior: auto; }
   place-items: center;
   width: 46px;
   height: 46px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--accent-soft);
   color: var(--accent-ink);
   font-family: var(--mono);
@@ -1687,7 +1704,7 @@ html { scroll-behavior: auto; }
   display: block;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: var(--paper);
   cursor: zoom-in;
@@ -1720,11 +1737,10 @@ html { scroll-behavior: auto; }
   bottom: 8px;
   max-width: calc(100% - 16px);
   padding: 5px 9px;
-  border-radius: 7px;
-  background: rgba(255, 254, 251, 0.9);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  font-family: var(--mono);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  font-family: var(--sans);
+  font-weight: 500;
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1764,7 +1780,7 @@ html { scroll-behavior: auto; }
   margin: 0 0 8px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: var(--paper);
   cursor: zoom-in;
@@ -1791,10 +1807,8 @@ html { scroll-behavior: auto; }
   bottom: 8px;
   max-width: calc(100% - 16px);
   padding: 5px 9px;
-  border-radius: 7px;
-  background: rgba(255, 254, 251, 0.9);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  border-radius: var(--radius);
+  background: var(--paper-2);
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.1em;
@@ -1826,15 +1840,14 @@ html { scroll-behavior: auto; }
   max-height: calc(100vh - 40px);
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: var(--paper-2);
   box-shadow: 0 30px 80px -30px rgba(20, 18, 16, 0.5);
   overflow: hidden;
 }
 
 .lightbox::backdrop {
-  background: rgba(20, 18, 16, 0.62);
-  backdrop-filter: blur(3px);
+  background: rgba(20, 18, 16, 0.72);
 }
 
 .lightbox__img {
@@ -1873,7 +1886,7 @@ html { scroll-behavior: auto; }
 .lightbox__close:hover { background: #fff; }
 
 /* --- Link list (resource folders) ----------------------------------------- */
-.link-list { display: grid; gap: 1px; background: var(--line); border-radius: 9px; overflow: hidden; }
+.link-list { display: grid; gap: 1px; background: var(--line); border-radius: var(--radius); overflow: hidden; }
 
 .link-list a {
   display: grid;
@@ -2089,7 +2102,7 @@ td.is-lab::before {
   display: grid;
   gap: 1px;
   background: var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow: hidden;
   grid-template-columns: 1fr;
   align-content: start;
@@ -2129,7 +2142,7 @@ td.is-lab::before {
 .today-strip__empty {
   padding: 14px 15px;
   border: 1px dashed var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-size: 13.5px;
   color: var(--ink-2);
   background: var(--paper-2);
@@ -2157,9 +2170,7 @@ body { padding-bottom: 78px; }
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 254, 251, 0.95);
-    backdrop-filter: saturate(140%) blur(12px);
-    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    background: var(--paper-2);
     border-top: 1px solid var(--line);
   }
 
@@ -2171,7 +2182,7 @@ body { padding-bottom: 78px; }
     min-height: 52px;
     margin: 0 2px;
     padding: 3px 1px;
-    border-radius: 12px;
+    border-radius: var(--radius);
     color: var(--ink-2);
     font-size: 12px;
     line-height: 1.15;
@@ -2423,84 +2434,44 @@ html { scroll-padding-top: 14px; }
   --shadow-sm: 0 2px 6px -2px rgba(120, 80, 20, 0.18);
   --shadow: 0 26px 50px -32px rgba(120, 80, 20, 0.5), 0 2px 6px -2px rgba(120, 80, 20, 0.14);
 
-  --liquid-fill-1: rgba(255, 255, 255, 0.78);
-  --liquid-fill-2: rgba(255, 255, 255, 0.4);
-  --liquid-fill-3: rgba(255, 246, 235, 0.62);
-  --liquid-edge: rgba(255, 255, 255, 0.9);
-  --liquid-glow: rgba(255, 138, 31, 0.28);
-  --liquid-spec: rgba(255, 255, 255, 0.95);
-  --liquid-tint-strong: rgba(255, 255, 255, 0.5);
-  --liquid-tint-soft: rgba(255, 255, 255, 0.28);
-  --liquid-tint-hover: rgba(255, 255, 255, 0.52);
-  --liquid-scroll: rgba(23, 19, 14, 0.22);
 
   --sp-1: 6px;  --sp-2: 10px; --sp-3: 14px; --sp-4: 18px;
   --sp-5: 24px; --sp-6: 32px; --sp-7: 44px; --sp-8: 60px; --sp-9: 80px;
 }
 
-/* --- the light the glass floats on --------------------------------------- */
-body::after {
-  content: "";
-  position: fixed;
-  inset: -18%;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(42vmax 42vmax at 12% 8%, rgba(255, 138, 31, 0.4), transparent 62%),
-    radial-gradient(36vmax 36vmax at 88% 12%, rgba(255, 197, 120, 0.5), transparent 60%),
-    radial-gradient(46vmax 46vmax at 78% 86%, rgba(255, 160, 70, 0.34), transparent 64%),
-    radial-gradient(34vmax 34vmax at 18% 90%, rgba(255, 236, 210, 0.8), transparent 62%);
-  animation: liquid-drift 46s ease-in-out infinite alternate;
-  will-change: transform;
+/* --- surfaces: paper, a hairline, and nothing else ----------------------
+   Every card used to carry a backdrop blur, a specular highlight, an inset
+   shadow and a coloured glow. Now a surface is a sheet of paper with a line
+   around it, and depth comes from that line rather than from a shadow. */
+.hero-card, .panel, .inside-card, .file-card, .project-card, .about-card,
+.feedback-aside, .portfolio-cta, .timetable--grid, .student-list, .stub,
+.section-nav a, .theme-toggle, .nav-toggle, .search-field,
+.field input, .field select, .field textarea {
+  background-color: var(--paper-2);
+  background-image: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: none;
+  transition: border-color 200ms ease;
 }
 
-@keyframes liquid-drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(3%, -3%, 0) scale(1.08); }
+.panel:hover, .inside-card:hover, .file-card:hover,
+.project-card:hover, .about-card:hover {
+  border-color: var(--ink);
 }
 
-/* --- the glass recipe ---------------------------------------------------- */
-.hero-card, .panel, .inside-card, .file-card, .project-card, .about-card, .feedback-aside, .portfolio-cta, .timetable--grid, .student-list, .stub, .section-nav a, .theme-toggle, .nav-toggle, .search-field, .field input, .field select, .field textarea {
-  background-color: var(--liquid-fill-2);
-  background-image:
-    /* specular: the wet highlight that sits at the top-left of a curved pane */
-    radial-gradient(120% 90% at 8% -10%, var(--liquid-spec) 0%, transparent 46%),
-    /* body of the liquid: light sinking to a warm tint at the far edge */
-    linear-gradient(158deg, var(--liquid-fill-1) 0%, var(--liquid-fill-2) 42%, var(--liquid-fill-3) 100%);
-  border: 1px solid var(--liquid-edge);
-  border-radius: var(--radius-lg);
-  box-shadow:
-    0 26px 50px -32px rgba(120, 80, 20, 0.55),
-    0 2px 6px -2px rgba(120, 80, 20, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -18px 30px -22px var(--liquid-glow);
-  transition: transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1),
-              box-shadow 240ms ease, border-color 240ms ease;
-}
-
-.panel:hover, .inside-card:hover, .file-card:hover, .project-card:hover, .about-card:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 34px 60px -34px rgba(120, 80, 20, 0.6),
-    0 4px 10px -4px rgba(120, 80, 20, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -20px 34px -22px var(--liquid-glow);
-}
-
-/* small surfaces: same liquid, tighter radius */
-.section-nav a, .theme-toggle, .nav-toggle, .search-field, .field input, .field select, .field textarea {
-  border-radius: 16px;
-  background-image:
-    radial-gradient(120% 90% at 10% -20%, var(--liquid-spec) 0%, transparent 50%),
-    linear-gradient(158deg, var(--liquid-fill-1), var(--liquid-fill-2));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 18px -14px rgba(120, 80, 20, 0.5);
+/* the small controls are the same sheet, a step tighter */
+.section-nav a, .theme-toggle, .nav-toggle, .search-field,
+.field input, .field select, .field textarea {
+  border-radius: var(--radius);
+  box-shadow: none;
 }
 
 /* --- header and bars ----------------------------------------------------- */
 .site-header {
   background-color: rgba(252, 249, 243, 0.88);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.35));
-  border-bottom: 1px solid var(--liquid-edge);
+  border-bottom: 1px solid var(--line);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -2508,13 +2479,13 @@ body::after {
 .bottom-nav {
   background-color: rgba(252, 249, 243, 0.94);
   background-image: linear-gradient(0deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.35));
-  border-top: 1px solid var(--liquid-edge);
+  border-top: 1px solid var(--line);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 .brand__mark {
-  border-radius: 14px;
+  border-radius: var(--radius);
   background-image: linear-gradient(150deg, #ffb066, var(--accent));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 14px -8px rgba(176, 81, 10, 0.7);
 }
@@ -2525,7 +2496,7 @@ body::after {
 /* --- buttons: pill, glossy ---------------------------------------------- */
 .btn {
   border-radius: 999px;
-  border: 1px solid var(--liquid-edge);
+  border: 1px solid var(--line);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 22px -16px rgba(120, 80, 20, 0.6);
   transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 200ms ease;
 }
@@ -2540,8 +2511,8 @@ body::after {
 }
 
 .btn--ghost {
-  background-color: var(--liquid-fill-2);
-  background-image: linear-gradient(158deg, var(--liquid-fill-1), transparent 80%);
+  background-color: var(--paper-2);
+  background-image: linear-gradient(158deg, transparent, transparent 80%);
   color: var(--ink);
 }
 
@@ -2550,20 +2521,20 @@ body::after {
   background-color: transparent;
   background-image: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  border-color: var(--liquid-edge);
+  border-color: var(--line);
   overflow: hidden;
 }
 
 .timetable--grid th, .timetable--grid td { background-color: transparent; border-color: rgba(23, 19, 14, 0.08); }
 
-.timetable--grid thead th { background-color: var(--liquid-tint-strong); }
+.timetable--grid thead th { background-color: var(--tint-strong); }
 
-.timetable--grid tbody th { background-color: var(--liquid-tint-strong); }
+.timetable--grid tbody th { background-color: var(--tint-strong); }
 
 .timetable--grid tbody tr.is-today td { background-color: rgba(255, 196, 128, 0.4); }
 .timetable--grid tbody tr.is-today th[scope="row"] { background-color: rgba(255, 196, 128, 0.55); }
 
-td.is-lab { background-color: var(--liquid-tint-soft); }
+td.is-lab { background-color: var(--tint); }
 
 td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255, 255, 255, 0.7); }
 
@@ -2580,20 +2551,20 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 .student-list {
   border: 0;
   scrollbar-width: thin;
-  scrollbar-color: var(--liquid-scroll) transparent;
+  scrollbar-color: var(--tint-scroll) transparent;
 }
 
 .student-list::-webkit-scrollbar { width: 8px; }
 .student-list::-webkit-scrollbar-track { background: transparent; }
 .student-list::-webkit-scrollbar-thumb {
-  background: var(--liquid-scroll);
+  background: var(--tint-scroll);
   border-radius: 999px;
 }
 .student-list li, .link-list a, .today-strip__list li {
   background-color: transparent;
   background-image: none;
 }
-.link-list a:hover { background-color: var(--liquid-tint-hover); }
+.link-list a:hover { background-color: var(--tint-hover); }
 .legend > div { background-color: transparent; }
 
 /* --- chips and badges ---------------------------------------------------- */
@@ -2607,17 +2578,16 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 
 .panel__note {
   background-image: none;
-  background-color: var(--liquid-tint-strong);
+  background-color: var(--tint-strong);
   color: var(--muted);
   border-color: rgba(23, 19, 14, 0.1);
 }
 
-/* --- photos: rounded, glossy edge --------------------------------------- */
+/* --- photos: a frame, nothing glossy ------------------------------------ */
 .photo-grid__item, .photo-wall__item {
-  border-radius: 20px;
-  border: 1px solid var(--liquid-edge);
-  background-color: rgba(255, 255, 255, 0.3);
-  box-shadow: 0 18px 34px -26px rgba(120, 80, 20, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background-color: var(--paper-2);
 }
 
 .photo-grid__label, .photo-wall__label {
@@ -2630,16 +2600,16 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 
 /* --- bands --------------------------------------------------------------- */
 .marquee {
-  background-color: var(--liquid-tint-soft);
-  border-block-color: var(--liquid-edge);
+  background-color: var(--tint);
+  border-block-color: var(--line);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 .site-footer {
-  background-color: var(--liquid-fill-2);
-  background-image: linear-gradient(180deg, var(--liquid-fill-1), transparent 65%);
-  border-top: 1px solid var(--liquid-edge);
+  background-color: var(--paper-2);
+  background-image: linear-gradient(180deg, transparent, transparent 65%);
+  border-top: 1px solid var(--line);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -2656,24 +2626,7 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
   --accent: #ff8a1f;
   --accent-ink: #ffb877;
   --accent-soft: #2a1d0e;
-  --liquid-fill-1: rgba(255, 226, 186, 0.12);
-  --liquid-fill-2: rgba(60, 48, 34, 0.45);
-  --liquid-fill-3: rgba(255, 160, 70, 0.1);
-  --liquid-edge: rgba(255, 226, 186, 0.2);
-  --liquid-glow: rgba(255, 138, 31, 0.22);
-  --liquid-spec: rgba(255, 226, 186, 0.22);
-  --liquid-tint-strong: rgba(255, 226, 186, 0.1);
-  --liquid-tint-soft: rgba(255, 226, 186, 0.05);
-  --liquid-tint-hover: rgba(255, 226, 186, 0.13);
-  --liquid-scroll: rgba(255, 226, 186, 0.26);
-}
 
-[data-theme="dark"] body::after {
-  background:
-    radial-gradient(42vmax 42vmax at 12% 8%, rgba(255, 138, 31, 0.22), transparent 62%),
-    radial-gradient(36vmax 36vmax at 88% 12%, rgba(196, 122, 40, 0.24), transparent 60%),
-    radial-gradient(46vmax 46vmax at 78% 86%, rgba(255, 140, 40, 0.16), transparent 64%),
-    radial-gradient(34vmax 34vmax at 18% 90%, rgba(110, 70, 28, 0.3), transparent 62%);
 }
 
 [data-theme="dark"] .site-header {
@@ -2739,7 +2692,6 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 
 /* --- motion: smooth and cheap ------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  body::after { animation: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
   html { scroll-behavior: auto; }
 }
@@ -2767,7 +2719,7 @@ td.is-lab::before { border-color: rgba(176, 81, 10, 0.35); background: rgba(255,
 }
 
 /* the timetable keeps only its rule lines, which is how it reads as a grid */
-.timetable--grid th, .timetable--grid td { border-color: var(--liquid-edge); }
+.timetable--grid th, .timetable--grid td { border-color: var(--line); }
 
 /* --- chips that must stay legible on the dark glass ---------------------
    Light fill, near-black type: these carry information, so they read as
@@ -2794,15 +2746,10 @@ td.is-lab::before { font-weight: 600; }
   place-items: center;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid var(--liquid-edge);
-  background-color: var(--liquid-fill-2);
-  background-image:
-    radial-gradient(120% 90% at 30% -10%, var(--liquid-spec) 0%, transparent 55%),
-    linear-gradient(158deg, var(--liquid-fill-1), var(--liquid-fill-2));
+  border: 1px solid var(--line);
+  background-color: var(--paper-2);
   color: var(--ink);
-  box-shadow:
-    0 12px 24px -14px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: var(--shadow);
   opacity: 0;
   visibility: hidden;
   transform: translateY(10px);
@@ -2863,7 +2810,9 @@ td.is-lab::before { font-weight: 600; }
   text-transform: uppercase;
 }
 
-/* --- the hairline ------------------------------------------------------- */
+/* --- the hairline -------------------------------------------------------
+   One flat saffron rule under the header and above the footer. No gradient,
+   no glow, no sweep: it is a rule, not an effect. */
 .site-header { border-bottom: 0; }
 .site-footer { border-top: 0; }
 
@@ -2872,81 +2821,13 @@ td.is-lab::before { font-weight: 600; }
   position: absolute;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg,
-    #ff9933 0 33.34%,
-    #ffffff 33.34% 66.67%,
-    #138808 66.67% 100%);
+  height: 2px;
+  background: var(--accent);
   pointer-events: none;
 }
 
-/* a hair of shadow so the white band reads against cream paper */
-.site-header::after {
-  bottom: -1px;
-  box-shadow: 0 1px 0 rgba(20, 18, 16, 0.12);
-}
-
-.site-footer::before {
-  top: 0;
-  box-shadow: 0 -1px 0 rgba(20, 18, 16, 0.06), 0 1px 0 rgba(20, 18, 16, 0.12);
-}
-
-[data-theme="dark"] .site-header::after {
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
-}
-
-[data-theme="dark"] .site-footer::before {
-  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4), 0 1px 0 rgba(0, 0, 0, 0.55);
-}
-
-/* ==========================================================================
-   NEON HAIRLINE + CS BACKGROUND ART
-   ========================================================================== */
-
-/* --- the hairline becomes a neon sweep, cycling through the flag -------- */
-.site-header::after, .site-footer::before {
-  /* hues only: no black, no white, and the ends match so the loop is seamless */
-  background: linear-gradient(90deg,
-    rgb(255, 85, 0) 0%,
-    rgb(255, 208, 0) 9%,
-    rgb(156, 255, 60) 18%,
-    rgb(0, 212, 120) 27%,
-    rgb(0, 200, 255) 36%,
-    rgb(70, 120, 255) 45%,
-    rgb(140, 80, 255) 54%,
-    rgb(230, 60, 220) 63%,
-    rgb(255, 60, 140) 72%,
-    rgb(255, 90, 40) 81%,
-    rgb(255, 150, 0) 90%,
-    rgb(255, 85, 0) 100%);
-  background-size: 300% 100%;
-  animation: neon-sweep 12s linear infinite;
-  box-shadow:
-    0 0 6px rgba(255, 255, 255, 0.55),
-    0 0 14px rgba(255, 153, 51, 0.45),
-    0 0 24px rgba(0, 212, 255, 0.3);
-  filter: saturate(1.15);
-}
-
-@keyframes neon-sweep {
-  from { background-position: 0% 50%; }
-  to   { background-position: 300% 50%; }
-}
-
-[data-theme="dark"] .site-header::after, [data-theme="dark"] .site-footer::before {
-  box-shadow:
-    0 0 8px rgba(255, 153, 51, 0.85),
-    0 0 18px rgba(19, 136, 8, 0.65),
-    0 0 32px rgba(255, 255, 255, 0.2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-.site-header::after, .site-footer::before { animation: none; }
-}
-
-
-
-
+.site-header::after { bottom: -1px; }
+.site-footer::before { top: 0; }
 
 /* --- month controls ---------------------------------------------------- */
 .att-controls {
@@ -3095,14 +2976,8 @@ td.is-lab::before { font-weight: 600; }
 }
 
 .att-nav, .att-batch-btn, .att-card, .att-cal__day, .att-chip {
-  background-color: var(--liquid-fill-2);
-  background-image:
-    radial-gradient(120% 90% at 30% -10%, var(--liquid-spec) 0%, transparent 55%),
-    linear-gradient(158deg, var(--liquid-fill-1), var(--liquid-fill-2));
-  border: 1px solid var(--liquid-edge);
-  box-shadow:
-    0 12px 24px -14px rgba(20, 18, 16, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background-color: var(--paper-2);
+  border: 1px solid var(--line);
 }
 .att-nav { border-radius: 999px; }
 .att-batch-btn {
@@ -3178,7 +3053,7 @@ td.is-lab::before { font-weight: 600; }
   gap: 1px;
   aspect-ratio: 1 / 1;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   color: var(--ink);
   cursor: pointer;
   transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
@@ -3295,7 +3170,7 @@ td.is-lab::before { font-weight: 600; }
   width: 100%;
   justify-content: flex-start;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 
 .att-chip__text { display: grid; gap: 1px; text-align: left; }
@@ -3475,7 +3350,7 @@ td.is-lab::before { font-weight: 600; }
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
   border-left: 3px solid #c2410c;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--accent-soft);
   color: var(--accent-ink);
   font-size: 13px;
@@ -3552,7 +3427,7 @@ td.is-lab::before { font-weight: 600; }
   max-height: 132px;
   padding: 11px 15px;
   border: 1px solid var(--line-strong);
-  border-radius: 22px;
+  border-radius: var(--radius);
   background: var(--paper-2);
   color: var(--ink);
   font: inherit;
@@ -3571,7 +3446,7 @@ td.is-lab::before { font-weight: 600; }
   flex: 0 0 auto;
   height: 44px;
   padding: 0 20px;
-  border-radius: 22px;
+  border-radius: var(--radius);
 }
 
 .visually-hidden {
@@ -3652,12 +3527,12 @@ td.is-lab::before { font-weight: 600; }
   max-width: 88%;
   padding: 7px 11px 5px;
   border: 1px solid var(--line);
-  border-radius: 12px 12px 12px 4px;
+  border-radius: var(--radius) 10px var(--radius) var(--radius);
   background: var(--paper-2);
 }
 
 .msg.is-mine .msg__bubble {
-  border-radius: 12px 12px 4px 12px;
+  border-radius: 10px var(--radius) var(--radius) var(--radius);
   border-color: rgba(180, 83, 9, 0.28);
   background: var(--accent-soft);
 }
@@ -3737,7 +3612,7 @@ td.is-lab::before { font-weight: 600; }
   padding: 6px 6px 6px 10px;
   border: 1px solid var(--line-strong);
   border-left: 3px solid var(--accent);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--paper-2);
   box-shadow: 0 12px 26px -18px rgba(20, 18, 16, 0.55);
 }
@@ -3832,7 +3707,7 @@ td.is-lab::before { font-weight: 600; }
   display: grid;
   gap: 2px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--paper-2);
   box-shadow: 0 22px 44px -22px rgba(20, 18, 16, 0.55);
 }
@@ -3842,7 +3717,7 @@ td.is-lab::before { font-weight: 600; }
 .msg-menu__item {
   padding: 9px 11px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink);
   font: inherit;
@@ -4039,31 +3914,12 @@ td.is-lab::before { font-weight: 600; }
      top edge; the button inside gives up a little of its rise instead */
   padding-top: 0;
   margin-top: 0;
-  box-shadow:
-    0 0 0 1.5px var(--accent),
-    0 0 12px rgba(255, 153, 51, 0.5),
-    0 0 24px rgba(255, 153, 51, 0.22);
-  animation: cta-neon 3.4s ease-in-out infinite;
-}
-
-@keyframes cta-neon {
-  0%, 100% {
-    box-shadow:
-      0 0 0 1.5px var(--accent),
-      0 0 10px rgba(255, 153, 51, 0.42),
-      0 0 20px rgba(255, 153, 51, 0.16);
-  }
-  50% {
-    box-shadow:
-      0 0 0 1.5px var(--accent),
-      0 0 16px rgba(255, 153, 51, 0.68),
-      0 0 30px rgba(255, 153, 51, 0.3);
-  }
+  /* one flat saffron outline says "you are here". Nothing pulses. */
+  box-shadow: 0 0 0 1.5px var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav a.bottom-nav__cta[aria-current="page"] {
-    animation: none;
     box-shadow:
       0 0 0 1.5px var(--accent),
       0 0 14px rgba(255, 153, 51, 0.55);
@@ -4148,7 +4004,7 @@ td.is-lab::before { font-weight: 600; }
   padding: 10px;
   margin-bottom: 8px;
   border: 1px dashed var(--line-strong);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--accent-ink);
   font-family: var(--mono);
@@ -4168,7 +4024,7 @@ td.is-lab::before { font-weight: 600; }
   margin-bottom: 5px;
   padding: 5px 8px;
   border-left: 3px solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: rgba(180, 83, 9, 0.08);
 }
 
@@ -4222,7 +4078,7 @@ td.is-lab::before { font-weight: 600; }
   padding: 7px 10px;
   margin-bottom: 8px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--paper);
 }
 
@@ -4340,17 +4196,17 @@ td.is-lab::before { font-weight: 600; }
   --container-height: 2.5em;
   --container-radius: 6.25em;
 
-  --container-light-bg: #3D7EAE;
-  --container-night-bg: #1D1F2C;
+  --container-light-bg: #f7f5f0;
+  --container-night-bg: #141210;
   --circle-container-diameter: 3.375em;
   --sun-moon-diameter: 2.125em;
-  --sun-bg: #ECCA2F;
-  --moon-bg: #C4C9D1;
-  --spot-color: #959DB1;
+  --sun-bg: #ff9933;
+  --moon-bg: #fffefb;
+  --spot-color: #cfc9bc;
   --circle-container-offset: calc((var(--circle-container-diameter) - var(--container-height)) / 2 * -1);
-  --stars-color: #fff;
-  --clouds-color: #F3FDFF;
-  --back-clouds-color: #AACADF;
+  --stars-color: #fffefb;
+  --clouds-color: #fffefb;
+  --back-clouds-color: #e4e0d6;
   --transition: .5s cubic-bezier(0, -0.02, 0.4, 1.25);
   --circle-transition: .3s cubic-bezier(0, -0.02, 0.35, 1.17);
 
@@ -4376,7 +4232,7 @@ td.is-lab::before { font-weight: 600; }
   border-radius: var(--container-radius);
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0em -0.062em 0.062em rgba(0, 0, 0, 0.25), 0em 0.062em 0.125em rgba(255, 255, 255, 0.94);
+  box-shadow: 0em -0.062em 0.062em rgba(20, 18, 16, 0.18), 0em 0.062em 0.125em rgba(255, 255, 255, 0.94);
   transition: var(--transition);
   position: relative;
 }
@@ -4568,7 +4424,7 @@ td.is-lab::before { font-weight: 600; }
   height: 2.8em;
   padding: 0.35em 3.3em 0.35em 1.2em;
   border: 0;
-  border-radius: 0.9em;
+  border-radius: var(--radius);
   background: var(--accent);
   color: #2c1200;
   font-family: inherit;
@@ -4600,7 +4456,7 @@ td.is-lab::before { font-weight: 600; }
   width: 2.2em;
   height: 2.2em;
   margin-left: 1em;
-  border-radius: 0.7em;
+  border-radius: var(--radius);
   background: #fffdfa;
   box-shadow: 0.1em 0.1em 0.6em 0.2em rgba(180, 83, 9, 0.55);
   transition: width 320ms var(--cta-ease), transform 160ms var(--cta-ease),
@@ -4656,11 +4512,9 @@ td.is-lab::before { font-weight: 600; }
   justify-content: center;
   margin-top: -9px;
   border-radius: 50%;
-  background-color: #FFE53B;
-  background-image: linear-gradient(147deg, #FFE53B, #FF2525, #FFE53B);
-  background-size: 300%;
-  background-position: left;
-  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.164);
+  background-color: var(--accent);
+  background-image: none;
+  box-shadow: var(--shadow);
   transition: background-position 1s ease;
 }
 
@@ -4678,7 +4532,7 @@ td.is-lab::before { font-weight: 600; }
   left: 50%;
   transform: translateX(-50%);
   padding: 4px 9px;
-  border-radius: 5px;
+  border-radius: var(--radius);
   background-color: rgb(255, 180, 82);
   color: #fff;
   font-family: var(--mono);
@@ -4693,7 +4547,7 @@ td.is-lab::before { font-weight: 600; }
 /* only a pointer can hover, so the tip never sticks on a phone */
 @media (hover: hover) {
   .bottom-nav__cta:hover .chat-btn {
-    background-position: right;
+    background-color: var(--accent-ink);
   }
 
   .bottom-nav__cta:hover .chat-btn__tip {
