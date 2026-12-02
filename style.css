@@ -4981,13 +4981,6 @@ img, svg { -webkit-user-drag: none; }
 
 .sgpa__reset:hover { border-color: var(--ink); }
 
-.sgpa__note {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
 [data-theme="dark"] .sgpa__result { background: var(--paper-2); }
 [data-theme="dark"] .sgpa__pick input { background: var(--paper-2); }
 
