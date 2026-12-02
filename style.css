@@ -335,14 +335,19 @@ a { color: inherit; text-decoration: none; }
 
 .hero h1 .line { display: block; }
 
-/* the two plain lines sit a size larger than the closing one, and breathe:
-   opened-up tracking and word gaps so they read as spread out rather than set
-   solid. The closing line keeps the size and spacing it already had. */
+/* the two plain lines are set uppercase and driven out to the full width of
+   the column: justify stretches the gaps between the words, the tracking opens
+   the letters, and the two together carry each line edge to edge. The closing
+   line keeps its size, its case and its spacing. */
 .hero h1 .line:nth-child(1),
 .hero h1 .line:nth-child(2) {
   font-size: clamp(2.1rem, 10.7cqw, 4.4rem);
-  letter-spacing: 0.015em;
-  word-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: justify;
+  text-align-last: justify;
+  -webkit-text-align-last: justify;
+  letter-spacing: 0.06em;
+  word-spacing: 0;
 }
 .hero h1 em {
   font-style: italic;
