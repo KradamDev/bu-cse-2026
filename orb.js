@@ -27,6 +27,8 @@
   var MAX_DPR = 1.5;                 // a 3x screen gains nothing here
   var MAX_BACKING = 1400;            // ceiling on the canvas, whatever the screen
   var ENCLOSE = 1.25;                // sphere covers the screen diagonal
+  var SLOW = 0.5;                    // half the preset's pace
+  var DOT_ALPHA = 0.55;              // nodes sit back; the web between them stays
   var STEP = 1000 / FPS;
 
   var cssSize = 0;                   // the square the orb is drawn in, in CSS px
@@ -59,10 +61,21 @@
   }
 
   function paint() {
-    var raw = engine.MODE_FRAMES[preset.mode](cssSize, clock * preset.speed, preset.opts);
+    var raw = engine.MODE_FRAMES[preset.mode](cssSize, clock * preset.speed * SLOW, preset.opts);
     var frame = engine.finalizeFrame(raw.dots, raw.lines);
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+
     ctx.clearRect(0, 0, cssSize, cssSize);
-    engine.paintFrame(ctx, frame, document.documentElement.getAttribute("data-theme") === "dark");
+
+    /* two passes rather than paintFrame, so the nodes can be held back while
+       the edges between them keep their weight */
+    if (frame.lines.length) {
+      ctx.globalAlpha = 1;
+      engine.paintLines(ctx, frame.lines, dark);
+    }
+    ctx.globalAlpha = DOT_ALPHA;
+    engine.paint(ctx, frame.dots, dark);
+    ctx.globalAlpha = 1;
   }
 
   function tick(now) {
