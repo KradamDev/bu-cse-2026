@@ -334,6 +334,16 @@ a { color: inherit; text-decoration: none; }
 .hero__grid > .reveal { container-type: inline-size; }
 
 .hero h1 .line { display: block; }
+
+/* the two plain lines sit a size larger than the closing one, and breathe:
+   opened-up tracking and word gaps so they read as spread out rather than set
+   solid. The closing line keeps the size and spacing it already had. */
+.hero h1 .line:nth-child(1),
+.hero h1 .line:nth-child(2) {
+  font-size: clamp(2.1rem, 10.7cqw, 4.4rem);
+  letter-spacing: 0.015em;
+  word-spacing: 0.2em;
+}
 .hero h1 em {
   font-style: italic;
   color: var(--accent);
