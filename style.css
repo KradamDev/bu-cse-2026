@@ -4756,6 +4756,17 @@ td.is-lab::before { font-weight: 600; }
   .chat-jump { transition: none; }
 }
 
+/* --- no native drag or callout ------------------------------------------
+   Pressing a link and moving the finger makes the WebView start a native drag,
+   which paints that floating preview of the page name and its URL. Neither the
+   drag nor the callout menu belongs on a page like this: links are taps. */
+a, button, summary, [role="button"] {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+img, svg { -webkit-user-drag: none; }
+
 /* --- press feedback ------------------------------------------------------
    The WebView's blue tap flash is off, so every control answers a tap itself:
    a small dim while the finger is down, and nothing for a mouse. */
