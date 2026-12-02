@@ -191,6 +191,43 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= SGPA ================= -->
+    <section class="section" id="sgpa">
+      <div class="section__head reveal">
+        <span class="eyebrow">04 — SGPA</span>
+        <h2>What's your <em>SGPA</em>?</h2>
+      </div>
+
+      <div class="panel reveal sgpa" data-sgpa>
+        <div class="sgpa__grid">
+          <div class="sgpa__rows" data-sgpa-rows>
+            <noscript>
+              <p class="body-copy">The calculator needs JavaScript. The credits are on the syllabus
+                in Downloads — Maths, Mechanics, CCP and Professional Communication carry 3 each,
+                Physics 2, Environment and Ecology none, and every lab 1.</p>
+            </noscript>
+          </div>
+
+          <aside class="sgpa__result" aria-live="polite">
+            <div class="sgpa__figure" data-sgpa-value>--</div>
+            <p class="sgpa__caption">SGPA · Semester I</p>
+
+            <dl class="sgpa__math">
+              <div><dt>Credits counted</dt><dd data-sgpa-credits>0</dd></div>
+              <div><dt>Grade points</dt><dd data-sgpa-points>0</dd></div>
+              <div><dt>Subjects graded</dt><dd data-sgpa-count>0 of 10</dd></div>
+            </dl>
+
+            <button class="sgpa__reset" type="button" data-sgpa-reset>Clear all</button>
+            <p class="sgpa__note">
+              Ten-point scale: O 10, A+ 9, A 8, B+ 7, B 6, C 5, P 4, F 0. Environment and Ecology
+              carries no credit, so it never moves the average. Saved on this device only.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
   </div>
 
 </main>
@@ -259,5 +296,6 @@
 </nav>
 
 <script src="script.js" defer></script>
+<script src="sgpa.js" defer></script>
 </body>
 </html>
