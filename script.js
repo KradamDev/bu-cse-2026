@@ -326,6 +326,22 @@
     });
   }
 
+  /* --- Unbind any old service worker --------------------------------------
+     An offline worker was registered here in an earlier build. It is gone, but
+     a device keeps it until something unregisters it — and while it is stuck,
+     every page but the one in its cache fails to load. This clears it and its
+     caches on any page that still opens. */
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (reg) { reg.unregister(); });
+    }).catch(function () {});
+    if (window.caches && caches.keys) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (key) { caches.delete(key); });
+      }).catch(function () {});
+    }
+  }
+
   /* --- Theme switch ------------------------------------------------------ */
   /* The switch is a checkbox: the page reads its state, and flipping it sets
      the theme. Anything else that changes the theme calls syncThemeSwitch so
