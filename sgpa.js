@@ -1,13 +1,12 @@
 /* SGPA calculator for Semester I.
  *
- * Credits come from the university's scheme: the four theory papers with three
- * credits, Physics with two, Environment and Ecology with none, and every lab
- * with one. Grade points follow the ten-point scale, and both live in the two
- * tables below so a change is one line, not a hunt through the file.
+ * You type the marks out of 100 for each paper; the calculator turns them into
+ * grade points on the ten-point scale and averages those by credit. Credits
+ * come from the university scheme — three each for Maths, Mechanics, CCP and
+ * Professional Communication, two for Physics, fourteen in all.
  *
- * The arithmetic is deliberately visible: the result panel shows the credits
- * counted and the points earned, so a student can check the number against the
- * result card instead of trusting a black box.
+ * The band table below is the one assumption in the file. If Bundelkhand's
+ * bands differ, change them here and nothing else needs touching.
  */
 (function () {
   "use strict";
@@ -15,16 +14,18 @@
   var host = document.querySelector("[data-sgpa]");
   if (!host) return;
 
-  var GRADES = [
-    { key: "", label: "--", points: null },
-    { key: "O", label: "O", points: 10 },
-    { key: "A+", label: "A+", points: 9 },
-    { key: "A", label: "A", points: 8 },
-    { key: "B+", label: "B+", points: 7 },
-    { key: "B", label: "B", points: 6 },
-    { key: "C", label: "C", points: 5 },
-    { key: "P", label: "P", points: 4 },
-    { key: "F", label: "F", points: 0 }
+  var MAX_MARKS = 100;
+
+  /* marks, from the top down: the first band the mark reaches is the grade */
+  var BANDS = [
+    { min: 90, grade: "O", points: 10 },
+    { min: 80, grade: "A+", points: 9 },
+    { min: 70, grade: "A", points: 8 },
+    { min: 60, grade: "B+", points: 7 },
+    { min: 50, grade: "B", points: 6 },
+    { min: 40, grade: "C", points: 5 },
+    { min: 36, grade: "P", points: 4 },
+    { min: 0, grade: "F", points: 0 }
   ];
 
   var SUBJECTS = [
@@ -32,15 +33,10 @@
     { code: "PH-1843", name: "Engineering Physics", credits: 2 },
     { code: "ME-1845", name: "Engineering Mechanics", credits: 3 },
     { code: "CS-1847", name: "Computer Concepts & Programming", credits: 3 },
-    { code: "HU-1849", name: "Professional Communication", credits: 3 },
-    { code: "CE-1851", name: "Environment & Ecology", credits: 0 },
-    { code: "10854", name: "Engineering Mechanics Lab", credits: 1 },
-    { code: "10856", name: "CCP Lab", credits: 1 },
-    { code: "10858", name: "Computer Aided Graphics Lab", credits: 1 },
-    { code: "10860", name: "Professional Communication Lab", credits: 1 }
+    { code: "HU-1849", name: "Professional Communication", credits: 3 }
   ];
 
-  var STORE = "bu-sgpa-v1";
+  var STORE = "bu-sgpa-v2";
 
   var rows = host.querySelector("[data-sgpa-rows]");
   var out = {
@@ -57,33 +53,53 @@
     try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) { /* private mode */ }
   }
 
-  function pointsFor(key) {
-    for (var i = 0; i < GRADES.length; i++) {
-      if (GRADES[i].key === key) return GRADES[i].points;
+  function bandFor(marks) {
+    for (var i = 0; i < BANDS.length; i++) {
+      if (marks >= BANDS[i].min) return BANDS[i];
     }
-    return null;
+    return BANDS[BANDS.length - 1];
+  }
+
+  function marksFor(code) {
+    var raw = saved[code];
+    if (raw === undefined || raw === "") return null;
+    var value = parseFloat(raw);
+    if (isNaN(value)) return null;
+    return Math.max(0, Math.min(MAX_MARKS, value));
   }
 
   function build() {
-    rows.innerHTML = SUBJECTS.map(function (subject, index) {
-      var options = GRADES.map(function (grade) {
-        var selected = (saved[subject.code] || "") === grade.key ? " selected" : "";
-        return '<option value="' + grade.key + '"' + selected + '>' + grade.label + "</option>";
-      }).join("");
-
-      var zero = subject.credits === 0;
-      return '<div class="sgpa__row' + (zero ? " sgpa__row--zero" : "") + '">' +
+    rows.innerHTML = SUBJECTS.map(function (subject) {
+      var marks = marksFor(subject.code);
+      return '<div class="sgpa__row">' +
         '<span class="sgpa__subject">' +
           '<span class="sgpa__name">' + subject.name + "</span>" +
-          '<span class="sgpa__credit">' + (zero ? "no credit" : subject.credits +
-            (subject.credits === 1 ? " credit" : " credits")) + "</span>" +
+          '<span class="sgpa__credit">' + subject.credits +
+            (subject.credits === 1 ? " credit" : " credits") + " · out of " + MAX_MARKS + "</span>" +
         "</span>" +
-        '<label class="sgpa__pick">' +
-          '<span class="sr-only">Grade for ' + subject.name + "</span>" +
-          '<select data-grade="' + subject.code + '" data-index="' + index + '">' + options + "</select>" +
-        "</label>" +
+        '<span class="sgpa__field">' +
+          '<label class="sgpa__pick">' +
+            '<span class="sr-only">Marks out of ' + MAX_MARKS + " for " + subject.name + "</span>" +
+            '<input type="number" inputmode="numeric" min="0" max="' + MAX_MARKS + '" step="1" ' +
+              'placeholder="--" data-marks="' + subject.code + '"' +
+              (marks === null ? "" : ' value="' + marks + '"') + ">" +
+          "</label>" +
+          '<span class="sgpa__grade" data-grade-for="' + subject.code + '">' +
+            (marks === null ? "" : bandFor(marks).grade) +
+          "</span>" +
+        "</span>" +
       "</div>";
     }).join("");
+  }
+
+  function paintGrades() {
+    SUBJECTS.forEach(function (subject) {
+      var node = host.querySelector('[data-grade-for="' + subject.code + '"]');
+      if (!node) return;
+      var marks = marksFor(subject.code);
+      node.textContent = marks === null ? "" : bandFor(marks).grade;
+      node.classList.toggle("is-fail", marks !== null && bandFor(marks).points === 0);
+    });
   }
 
   function compute() {
@@ -92,13 +108,11 @@
     var graded = 0;
 
     SUBJECTS.forEach(function (subject) {
-      var key = saved[subject.code];
-      var grade = pointsFor(key);
-      if (grade === null) return;
+      var marks = marksFor(subject.code);
+      if (marks === null) return;
       graded++;
-      if (subject.credits === 0) return;
       credits += subject.credits;
-      points += subject.credits * grade;
+      points += subject.credits * bandFor(marks).points;
     });
 
     var sgpa = credits ? (points / credits) : null;
@@ -111,11 +125,25 @@
     host.classList.toggle("is-empty", sgpa === null);
   }
 
-  host.addEventListener("change", function (event) {
-    var select = event.target.closest ? event.target.closest("select[data-grade]") : null;
-    if (!select) return;
-    saved[select.getAttribute("data-grade")] = select.value;
+  host.addEventListener("input", function (event) {
+    var field = event.target.closest ? event.target.closest("input[data-marks]") : null;
+    if (!field) return;
+
+    var code = field.getAttribute("data-marks");
+    var raw = field.value.trim();
+
+    if (raw === "") {
+      delete saved[code];
+    } else {
+      var value = parseFloat(raw);
+      if (isNaN(value)) return;
+      if (value > MAX_MARKS) { value = MAX_MARKS; field.value = MAX_MARKS; }
+      if (value < 0) { value = 0; field.value = 0; }
+      saved[code] = value;
+    }
+
     save();
+    paintGrades();
     compute();
   });
 
