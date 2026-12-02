@@ -2997,11 +2997,9 @@ td.is-lab::before { font-weight: 600; }
    Nothing moves. Each motif holds one place in the viewport, laid out on a
    45-degree rhythm so the whole field reads as one diagonal grid. */
 .bg-art__shape {
-  /* the field stays still — only the light travels */
+  /* a still field: the motifs sit at one flat weight and stay there */
   --g: 0.05;
   opacity: var(--g);
-  animation: bg-glow 39.6s ease-in-out infinite;
-  will-change: opacity;
 }
 
 .bg-art__shape.art-text { --g: 0.1; }
@@ -4167,71 +4165,7 @@ td.is-lab::before { font-weight: 600; }
   .bottom-nav a.bottom-nav__cta > svg { transition: none; }
 }
 
-/* --- one motif at a time catches the light ---------------------------- */
-/* On paper a light grey shape disappears, so the light theme lifts the motif
-   to a warm mid-grey instead: same idea, a shade the eye can actually catch.
-   On the dark surface the light grey does what it says. */
-@keyframes bg-glow {
-  0% {
-    opacity: 0.55;
-    color: #9c958a;
-    filter: drop-shadow(0 0 9px rgba(150, 143, 132, 0.55));
-  }
-  3% {
-    opacity: 0.28;
-    color: #b3aca0;
-    filter: drop-shadow(0 0 5px rgba(150, 143, 132, 0.3));
-  }
-  7%, 100% {
-    opacity: var(--g);
-    color: var(--ink);
-    filter: none;
-  }
-}
 
-@keyframes bg-glow-dark {
-  0% {
-    opacity: 0.5;
-    color: #e2ddd4;
-    filter: drop-shadow(0 0 12px rgba(226, 221, 212, 0.75));
-  }
-  3% {
-    opacity: 0.26;
-    color: #c9c3b8;
-    filter: drop-shadow(0 0 7px rgba(226, 221, 212, 0.4));
-  }
-  7%, 100% {
-    opacity: var(--g);
-    color: var(--ink);
-    filter: none;
-  }
-}
-
-[data-theme="dark"] .bg-art__shape { animation-name: bg-glow-dark; }
-
-/* each motif waits its turn: 18 of them, 2.2 seconds apart */
-.bg-art__shape:nth-child(1) { animation-delay: 0.0s; }
-.bg-art__shape:nth-child(2) { animation-delay: 2.2s; }
-.bg-art__shape:nth-child(3) { animation-delay: 4.4s; }
-.bg-art__shape:nth-child(4) { animation-delay: 6.6s; }
-.bg-art__shape:nth-child(5) { animation-delay: 8.8s; }
-.bg-art__shape:nth-child(6) { animation-delay: 11.0s; }
-.bg-art__shape:nth-child(7) { animation-delay: 13.2s; }
-.bg-art__shape:nth-child(8) { animation-delay: 15.4s; }
-.bg-art__shape:nth-child(9) { animation-delay: 17.6s; }
-.bg-art__shape:nth-child(10) { animation-delay: 19.8s; }
-.bg-art__shape:nth-child(11) { animation-delay: 22.0s; }
-.bg-art__shape:nth-child(12) { animation-delay: 24.2s; }
-.bg-art__shape:nth-child(13) { animation-delay: 26.4s; }
-.bg-art__shape:nth-child(14) { animation-delay: 28.6s; }
-.bg-art__shape:nth-child(15) { animation-delay: 30.8s; }
-.bg-art__shape:nth-child(16) { animation-delay: 33.0s; }
-.bg-art__shape:nth-child(17) { animation-delay: 35.2s; }
-.bg-art__shape:nth-child(18) { animation-delay: 37.4s; }
-
-@media (prefers-reduced-motion: reduce) {
-  .bg-art__shape { animation: none; }
-}
 
 /* ==========================================================================
    CHAT: search, replies, edit, typing, presence
