@@ -340,6 +340,13 @@ a { color: inherit; text-decoration: none; }
    the column: justify stretches the gaps between the words, the tracking opens
    the letters, and the two together carry each line edge to edge. The closing
    line keeps its size, its case and its spacing. */
+/* the closing line sits a little clear of the two above it, and its words are
+   opened by a fifth — about 0.05em on top of the space the face already has */
+.hero h1 .line:nth-child(3) {
+  margin-top: 0.16em;
+  word-spacing: 0.05em;
+}
+
 .hero h1 .line:nth-child(1),
 .hero h1 .line:nth-child(2) {
   font-size: clamp(2.1rem, 10.7cqw, 4.4rem);
