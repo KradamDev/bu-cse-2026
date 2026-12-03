@@ -2893,7 +2893,6 @@ td.is-lab::before { font-weight: 600; }
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
   margin-bottom: 16px;
 }
 
@@ -3040,7 +3039,7 @@ td.is-lab::before { font-weight: 600; }
 }
 .att-nav { border-radius: 999px; }
 .att-batch-btn {
-  margin-left: auto;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -3068,6 +3067,10 @@ td.is-lab::before { font-weight: 600; }
   color: var(--paper-2);
   box-shadow: none;
 }
+
+/* the batch pill sits on the head line, so the head no longer needs the room
+   underneath it that a bare label did */
+.panel__head--tight { margin-bottom: 10px; padding-bottom: 0; }
 
 /* the popup is solid: you should not read the page through it */
 .att-modal {
